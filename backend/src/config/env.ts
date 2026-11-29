@@ -74,6 +74,11 @@ export const env = {
   // renseignés, l'envoi retombe sur une simulation (comme sendEmail quand
   // SMTP n'est pas configuré) ; idem si l'un des deux noms de modèle
   // ci-dessous est vide.
+  //
+  // État voulu en production tant que le canal n'est pas ouvert aux clients
+  // (prévu avec les premiers clients payants, cible : environ 100) : le jeton
+  // est VIDE, donc tout envoi est simulé et non compté. À l'ouverture : y
+  // remettre un jeton permanent, puis redéployer (voir DEPLOYMENT.md).
   whatsapp: {
     // Jeton d'accès permanent d'un "System User" du Meta Business Manager
     // (Business Settings → System Users), avec la permission
