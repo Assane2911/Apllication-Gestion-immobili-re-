@@ -228,6 +228,8 @@ La liste de référence, avec tous les commentaires, reste `backend/.env.example
 
 Sans `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID`, l'envoi retombe sur une simulation : aucun message réel n'est envoyé.
 
+**État voulu : canal pas encore ouvert.** WhatsApp est prévu avec les premiers clients payants (cible : environ 100). D'ici là, les textes de l'application le présentent comme « à venir ». Pour que rien ne parte réellement avant l'ouverture, ne pas renseigner `META_WHATSAPP_ACCESS_TOKEN` en production (l'envoi reste simulé et non compté) ; l'ouverture se prépare avec le modèle de relance `META_WHATSAPP_TEMPLATE_OVERDUE` et l'avis d'échéance daté `META_WHATSAPP_TEMPLATE_RENT_DUE_DATED`, tous deux approuvés par Meta, puis un envoi d'essai vers un numéro de l'équipe.
+
 | Variable | Rôle | Défaut / remarque |
 |---|---|---|
 | `META_WHATSAPP_ACCESS_TOKEN` | jeton permanent d'un « System User » (pas un jeton de test de 24 h) | sensible |

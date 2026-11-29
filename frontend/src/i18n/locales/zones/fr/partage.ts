@@ -436,7 +436,7 @@ const zone = {
         whiteLabel: "Marque blanche : logo, tampon et en-tête de l'agence",
         messaging: "Messagerie directe avec les locataires",
         leaseAlerts: "Alertes de fin de bail & renouvellement",
-        multiChannelReminders: "Rappels automatiques par email ; WhatsApp en cours de mise en service",
+        multiChannelReminders: "Rappels automatiques par email ; WhatsApp à venir",
         prioritySupport: "Support prioritaire : réponse sous un jour ouvré",
         includesPro: "Tout ce qui est inclus dans {{plan}}",
         unlimitedProperties: "Biens immobiliers illimités",

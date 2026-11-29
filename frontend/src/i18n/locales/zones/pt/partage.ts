@@ -438,7 +438,7 @@ const zone: ZonePartage = {
         whiteLabel: "Marca branca: logótipo, carimbo e cabeçalho da agência",
         messaging: "Mensagens diretas com os inquilinos",
         leaseAlerts: "Alertas de fim de contrato e renovação",
-        multiChannelReminders: "Lembretes automáticos por email; WhatsApp em fase de ativação",
+        multiChannelReminders: "Lembretes automáticos por email; WhatsApp em breve",
         prioritySupport: "Suporte prioritário: resposta em um dia útil",
         includesPro: "Tudo o que está incluído em {{plan}}",
         unlimitedProperties: "Imóveis ilimitados",

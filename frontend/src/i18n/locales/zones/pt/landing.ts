@@ -14,7 +14,7 @@ const zone: ZoneLanding = {
         timeline: "Calendário dos lembretes de uma renda por pagar",
         steps: { due: "Vencimento da renda", first: "Lembrete amigável", second: "Segundo lembrete", third: "Último lembrete", end: "Fim dos lembretes automáticos: o resto fica consigo" },
         summary: "Lembrete amigável em D+{{first}}, segundo em D+{{second}}, último em D+{{third}}.",
-        note: "Cada lembrete segue por e-mail para o titular e os coarrendatários; WhatsApp em fase de ativação (plano Profissional). Pode também avisar os fiadores.",
+        note: "Cada lembrete segue por e-mail para o titular e os coarrendatários; WhatsApp em breve (plano Profissional). Pode também avisar os fiadores.",
         cta: "Ativar os lembretes durante o teste",
       },
     stickyCta: "Experimente grátis",
