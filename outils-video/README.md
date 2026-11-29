@@ -123,6 +123,10 @@ node scripts/export-images.js /tmp/V.dc.html 720 1280 1.5 30 /tmp/images
 ./scripts/assembler.sh /tmp/images bande-son.mp3 video-verticale.mp4
 node scripts/rendre-cadre.js exemple-immoplatform/sources/cadre-carre-vertical.html /tmp/cadre.png
 ./scripts/assembler.sh /tmp/images bande-son.mp3 video-carree.mp4 carre-v /tmp/cadre.png
+
+# carré 4K (2160x2160) : images exportées avec le facteur 3, cadre rendu à l'échelle 2
+node scripts/rendre-cadre.js exemple-immoplatform/sources/cadre-carre-vertical.html /tmp/cadre4k.png 1080 1080 2
+./scripts/assembler.sh /tmp/images4k bande-son.mp3 video-carree-4k.mp4 carre-v /tmp/cadre4k.png 2160
 ```
 
 Lancer **un export à la fois** (deux navigateurs en parallèle saturent la machine). Compter
