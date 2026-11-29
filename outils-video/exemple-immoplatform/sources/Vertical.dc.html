@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ImmoPlatform Pro - Vidéo verticale</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#F7F8F5}
+@keyframes wordIn{from{opacity:0;transform:translateY(45%) scale(.92);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes slam{0%{opacity:0;transform:scale(1.8)}60%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes phoneUp{from{opacity:0;transform:translateY(260px) rotate(6deg)}to{opacity:1;transform:rotate(-3deg)}}
+@keyframes slideL{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+@keyframes floatQ{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+@keyframes paperIn{from{opacity:0;transform:translateY(-200px) rotate(-25deg)}to{opacity:1}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes strike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dropIn{0%{opacity:0;transform:translateY(-30px)}60%{opacity:1;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@keyframes wipeUp{0%{transform:translateY(0)}100%{transform:translateY(-101%)}}
+@keyframes ripple{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes press{0%,100%{transform:none}50%{transform:scale(.93)}}
+@keyframes stamp{0%{opacity:0;transform:rotate(-10deg) scale(2.2)}60%{opacity:1;transform:rotate(-10deg) scale(.94)}100%{opacity:1;transform:rotate(-10deg) scale(1)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gridMove{from{background-position:0 0,0 0}to{background-position:-160px -320px,-160px -320px}}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(217,72,15,.6)}50%{box-shadow:0 0 0 18px rgba(217,72,15,0)}}
+@keyframes cur{0%{opacity:0;transform:translate(600px,1150px)}20%{opacity:1}60%,100%{opacity:1;transform:translate(372px,1000px)}}
+</style>
+</helmet>
+
+<div style="position:relative;width:720px;height:1280px;overflow:hidden;background-color:#F7F8F5;background-image:linear-gradient(#E3E8E6 1px,transparent 1px),linear-gradient(90deg,#E3E8E6 1px,transparent 1px);background-size:40px 40px,40px 40px;animation:gridMove 30s linear infinite;color:#0A2538;font-family:'Archivo',system-ui,sans-serif">
+
+  <div style="position:absolute;left:0;top:0;width:720px;height:5px;background:#E3E8E6;z-index:5">
+    <div style="height:5px;width:{{progress}};background:{{accent}}"></div>
+  </div>
+
+  <!-- 0 : accroche cahier -->
+  <sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;right:56px;top:120px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:52px;color:#4B6270;animation:wordIn .45s .1s both">Vos loyers suivis</div>
+      <div style="font-size:104px;color:#0F3D5E;margin-top:8px;animation:slam .5s .45s both">sur un</div>
+      <div style="font-size:104px;color:{{accent}};animation:slam .5s .7s both">cahier&nbsp;?</div>
+    </div>
+    <div style="position:absolute;left:36px;top:600px;width:380px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;box-shadow:12px 12px 0 #D6DEDB;padding:26px 28px;transform:rotate(-4deg);animation:paperIn .6s .9s both">
+      <div style="font-family:'DM Mono',monospace;font-size:16px;letter-spacing:3px;color:#4B6270;margin-bottom:14px">LOYERS — À VÉRIFIER</div>
+      <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:19px;padding:11px 0;border-bottom:1.5px dashed #C0CCCB"><span>Appt B1</span><span>payé ?</span></div>
+      <div style="position:relative;display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:19px;padding:11px 0;border-bottom:1.5px dashed #C0CCCB"><span>Studio 3</span><span>???</span>
+        <div style="position:absolute;left:0;right:0;top:50%;height:3px;background:#D9480F;transform-origin:left;animation:strike .3s 1.6s both"></div></div>
+      <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:19px;padding:11px 0;border-bottom:1.5px dashed #C0CCCB"><span>Villa</span><span style="color:#B83D0C">relancer !</span></div>
+      <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:19px;padding:11px 0"><span>Maison</span><span>reçu perdu</span></div>
+    </div>
+    <div style="position:absolute;left:430px;top:560px;animation:fadeUp .5s 1.2s both">
+      <div style="position:relative;width:260px;height:260px"><img src="/_blob/f4b9e37496aee3c17bbdc7d4367127a5" alt="Un homme en chemise et cravate, perplexe, qui ne sait pas quoi faire" style="display:block;width:260px;height:260px;object-fit:cover;border-radius:50%;border:7px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box"><span aria-hidden="true" style="position:absolute;left:205px;top:-30px;font-family:'Archivo',sans-serif;font-weight:900;font-size:70px;line-height:1;color:#D9480F;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.4s 1.20s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:-24px;top:10px;font-family:'Archivo',sans-serif;font-weight:900;font-size:48px;line-height:1;color:#0F3D5E;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.6s 1.20s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:230px;top:90px;font-family:'Archivo',sans-serif;font-weight:900;font-size:38px;line-height:1;color:#1D5C8A;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.2s 1.20s ease-in-out infinite">?</span></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 1 : relances oubliées -->
+  <sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;right:56px;top:120px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:52px;color:#4B6270;animation:wordIn .4s .05s both">Des relances</div>
+      <div style="font-size:100px;white-space:nowrap;color:{{accent}};margin-top:8px;animation:slam .5s .3s both">oubliées&nbsp;?</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:520px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;padding:0 80px">
+      <div style="width:150px;height:150px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s .6s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="animation:shake .4s 1.2s 3"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
+      <div style="width:150px;height:150px;background:#0F3D5E;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s .75s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#F0763F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M5 3 2 6M22 6l-3-3"></path></svg></div>
+      <div style="width:150px;height:150px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s .9s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></svg></div>
+      <div style="width:150px;height:150px;background:#D9480F;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s 1.05s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></div>
+      <div style="width:150px;height:150px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s 1.2s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M10 13l4 4M14 13l-4 4"></path></svg></div>
+      <div style="width:150px;height:150px;background:#0F3D5E;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .35s 1.35s both"><svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#F0763F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"></path><path d="M9 10h.01M15 10h.01M9 15c1.5-1 4.5-1 6 0"></path></svg></div>
+    </div>
+    <div style="position:absolute;right:40px;top:880px;animation:fadeIn .3s .1s both">
+      <div style="position:relative;width:170px;height:170px"><img src="/_blob/f4b9e37496aee3c17bbdc7d4367127a5" alt="Un homme en chemise et cravate, perplexe, qui ne sait pas quoi faire" style="display:block;width:170px;height:170px;object-fit:cover;border-radius:50%;border:4px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box"><span aria-hidden="true" style="position:absolute;left:134px;top:-19px;font-family:'Archivo',sans-serif;font-weight:900;font-size:45px;line-height:1;color:#D9480F;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.4s 0.00s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:-15px;top:6px;font-family:'Archivo',sans-serif;font-weight:900;font-size:31px;line-height:1;color:#0F3D5E;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.6s 0.00s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:150px;top:58px;font-family:'Archivo',sans-serif;font-weight:900;font-size:24px;line-height:1;color:#1D5C8A;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.2s 0.00s ease-in-out infinite">?</span></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 2 : impayés -->
+  <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;right:56px;top:120px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:52px;color:#4B6270;animation:wordIn .4s .05s both">Des impayés qui</div>
+      <div style="font-size:78px;white-space:nowrap;color:{{accent}};margin-top:8px;animation:slam .5s .3s both">s'accumulent&nbsp;?</div>
+    </div>
+    <div style="position:absolute;left:130px;top:560px;width:460px;height:84px;background:#FBE3D6;border:2px solid #9A3209;border-radius:3px;display:flex;align-items:center;padding:0 24px;box-sizing:border-box;font-weight:800;font-size:26px;color:#9A3209;animation:dropIn .35s .6s both">En retard · Appt B1</div>
+    <div style="position:absolute;left:150px;top:660px;width:460px;height:84px;background:#FBE3D6;border:2px solid #9A3209;border-radius:3px;display:flex;align-items:center;padding:0 24px;box-sizing:border-box;font-weight:800;font-size:26px;color:#9A3209;transform:rotate(2deg);animation:dropIn .35s .8s both">En retard · Studio 3</div>
+    <div style="position:absolute;left:110px;top:760px;width:460px;height:84px;background:#FBE3D6;border:2px solid #9A3209;border-radius:3px;display:flex;align-items:center;padding:0 24px;box-sizing:border-box;font-weight:800;font-size:26px;color:#9A3209;transform:rotate(-2deg);animation:dropIn .35s 1s both">En retard · Villa</div>
+    <div style="position:absolute;left:140px;top:860px;width:460px;height:84px;background:#D9480F;border-radius:3px;display:flex;align-items:center;padding:0 24px;box-sizing:border-box;font-weight:800;font-size:26px;color:#FFFFFF;transform:rotate(1deg);animation:dropIn .35s 1.2s both">Mise en demeure ?</div>
+    <div style="position:absolute;right:40px;top:960px;animation:fadeIn .3s .1s both">
+      <div style="position:relative;width:170px;height:170px"><img src="/_blob/f4b9e37496aee3c17bbdc7d4367127a5" alt="Un homme en chemise et cravate, perplexe, qui ne sait pas quoi faire" style="display:block;width:170px;height:170px;object-fit:cover;border-radius:50%;border:4px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box"><span aria-hidden="true" style="position:absolute;left:134px;top:-19px;font-family:'Archivo',sans-serif;font-weight:900;font-size:45px;line-height:1;color:#D9480F;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.4s 0.00s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:-15px;top:6px;font-family:'Archivo',sans-serif;font-weight:900;font-size:31px;line-height:1;color:#0F3D5E;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.6s 0.00s ease-in-out infinite">?</span><span aria-hidden="true" style="position:absolute;left:150px;top:58px;font-family:'Archivo',sans-serif;font-weight:900;font-size:24px;line-height:1;color:#1D5C8A;text-shadow:0 2px 0 #FFFFFF;animation:floatQ 1.2s 0.00s ease-in-out infinite">?</span></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 3 : révélation -->
+  <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:#0A2538;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center">
+    <div style="font-weight:900;font-size:60px;letter-spacing:-2px;line-height:1.02;color:#FFFFFF">
+      <span style="display:inline-block;animation:wordIn .4s .1s both">Il</span>
+      <span style="display:inline-block;animation:wordIn .4s .2s both">existe</span>
+      <span style="display:inline-block;color:#F0763F;animation:wordIn .4s .35s both">plus</span>
+      <span style="display:inline-block;color:#F0763F;animation:wordIn .4s .45s both">simple.</span>
+    </div>
+    <div style="width:200px;height:200px;background:#F7F8F5;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .5s .9s both">
+      <svg role="img" aria-label="Logo ImmoPlatform Pro" width="150" height="150" viewBox="0 0 64 64" fill="none">
+        <rect x="41" y="9" width="11" height="12" rx="1.5" fill="#D9480F" style="animation:dropIn .4s 1.8s both"></rect>
+        <g stroke="#0F3D5E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 31 32 13 53 29" pathLength="1" style="stroke-dasharray:1;animation:draw .45s 1.1s both"></path>
+          <path d="M23 35v20" pathLength="1" style="stroke-dasharray:1;animation:draw .25s 1.45s both"></path>
+          <path d="M32 55V35h10a7 7 0 0 1 0 14H32" pathLength="1" style="stroke-dasharray:1;animation:draw .4s 1.55s both"></path>
+        </g>
+      </svg>
+    </div>
+    <div style="font-weight:900;font-size:66px;letter-spacing:-2px;color:#FFFFFF;animation:fadeUp .45s 1.9s both">ImmoPlatform <span style="color:#F0763F">Pro</span></div>
+    <div style="position:absolute;left:36px;top:930px;animation:popIn .5s 2.1s both">
+      <div style="position:relative;width:200px;height:200px"><img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : il a trouvé la solution" style="display:block;width:200px;height:200px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box"><svg aria-hidden="true" width="64" height="78" viewBox="0 0 64 78" fill="none" style="position:absolute;right:-14px;top:-30px"><circle cx="32" cy="32" r="30" fill="#F5B544" opacity=".3" style="animation:glow 1.2s ease-in-out infinite"></circle><path d="M20 44 Q8 30 18 16 Q32 2 46 16 Q56 30 44 44 Z" fill="#F5B544" stroke="#FFFFFF" stroke-width="2"></path><rect x="21" y="44" width="22" height="10" rx="2" fill="#C0CCCB"></rect><rect x="24" y="56" width="16" height="5" rx="2" fill="#8CA0AA"></rect><path d="M32 -2 V6 M60 12 L54 17 M4 12 L10 17" stroke="#F5B544" stroke-width="4" stroke-linecap="round" transform="translate(0 4)"></path></svg></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 4 : pour qui -->
+  <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;right:56px;top:120px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:52px;color:#4B6270;animation:wordIn .4s .05s both">Pour qui ?</div>
+      <div style="font-size:92px;color:#0F3D5E;margin-top:10px;animation:slam .45s .2s both">Pour <span style="color:{{accent}}">vous.</span></div>
+    </div>
+    <div style="position:absolute;left:56px;right:56px;top:420px;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;align-items:center;gap:20px;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:3px;padding:22px 24px;box-shadow:10px 10px 0 #D6DEDB;animation:slideL .45s 0.5s both">
+        <div style="width:72px;height:72px;flex-shrink:0;border-radius:3px;background:#DCE8F1;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></div>
+        <div><div style="font-weight:900;font-size:30px;letter-spacing:-.5px">Propriétaire indépendant</div><div style="font-size:20px;margin-top:4px;color:#4B6270">Quelques biens, zéro paperasse.</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;background:#0F3D5E;color:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;padding:22px 24px;box-shadow:10px 10px 0 #D6DEDB;animation:slideL .45s 0.8s both">
+        <div style="width:72px;height:72px;flex-shrink:0;border-radius:3px;background:#D9480F;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"></path></svg></div>
+        <div><div style="font-weight:900;font-size:30px;letter-spacing:-.5px">Agence immobilière</div><div style="font-size:20px;margin-top:4px;color:#D6DEDB">Votre marque, votre équipe, votre vitrine.</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:3px;padding:22px 24px;box-shadow:10px 10px 0 #D6DEDB;animation:slideL .45s 1.1s both">
+        <div style="width:72px;height:72px;flex-shrink:0;border-radius:3px;background:#DCE8F1;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="7" height="12"></rect><rect x="9" y="3" width="7" height="18"></rect><rect x="16" y="12" width="6" height="9"></rect></svg></div>
+        <div><div style="font-weight:900;font-size:30px;letter-spacing:-.5px">Grand portefeuille</div><div style="font-size:20px;margin-top:4px;color:#4B6270">Des centaines de lots, plusieurs utilisateurs.</div></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:56px;top:880px;animation:fadeUp .5s 1.40s both">
+      <div style="position:relative;width:150px;height:150px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : la plateforme est faite pour lui" style="display:block;width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:54px;height:54px;border-radius:50%;background:#1E7A50;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.80s both"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-7 7-7s7 3 7 7"></path><path d="M16 11l2 2 4-4"></path></svg></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:230px;top:930px;animation:popIn .4s 2.00s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:10px 22px;font-weight:900;font-size:30px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">C'est pour moi&nbsp;!
+        <svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" style="position:absolute;left:-21px;bottom:14px"><path d="M24 2 L0 20 L24 16 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M23 3 V15" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 5 : tableau de bord -->
+  <sc-if value="{{s5}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#0F3D5E;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">TABLEAU DE BORD</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:92px;color:#0F3D5E;animation:wordIn .4s .25s both">Tout votre</div>
+      <div style="font-size:92px;color:{{accent}};animation:wordIn .4s .45s both">parc.</div>
+    </div>
+    <div style="position:absolute;left:316px;top:450px;width:340px;height:640px;border-radius:44px;background:#FFFFFF;border:9px solid #0A2538;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;animation:phoneUp .6s .4s both">
+      <div style="font-weight:800;font-size:22px;color:#0F3D5E">Tableau de bord</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:10px"><div style="font-size:13px;color:#4B6270">Biens</div><div style="font-weight:800;font-size:18px">Occupés</div></div>
+        <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:10px"><div style="font-size:13px;color:#4B6270">Revenus</div><div style="font-weight:800;font-size:18px">Du mois</div></div>
+        <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:10px"><div style="font-size:13px;color:#4B6270">Impayés</div><div style="font-weight:800;font-size:18px;color:#B83D0C">Repérés</div></div>
+        <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:10px"><div style="font-size:13px;color:#4B6270">Incidents</div><div style="font-weight:800;font-size:18px">Ouverts</div></div>
+      </div>
+      <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:12px;display:flex;align-items:flex-end;gap:10px;height:170px;box-sizing:border-box">
+        <div style="flex:1;height:50%;background:#1D5C8A;transform-origin:bottom;animation:grow .4s 1s both"></div>
+        <div style="flex:1;height:65%;background:#1D5C8A;transform-origin:bottom;animation:grow .4s 1.1s both"></div>
+        <div style="flex:1;height:58%;background:#1D5C8A;transform-origin:bottom;animation:grow .4s 1.2s both"></div>
+        <div style="flex:1;height:78%;background:#1D5C8A;transform-origin:bottom;animation:grow .4s 1.3s both"></div>
+        <div style="flex:1;height:95%;background:#D9480F;transform-origin:bottom;animation:grow .4s 1.4s both"></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:40px;top:640px;padding:12px 18px;background:#0F3D5E;color:#FFFFFF;border-radius:3px;font-weight:800;font-size:22px;transform:rotate(-4deg);animation:slideR .4s 1.5s both">Taux d'occupation</div>
+    <div style="position:absolute;left:56px;top:710px;padding:12px 18px;background:#D9480F;color:#FFFFFF;border-radius:3px;font-weight:800;font-size:22px;transform:rotate(3deg);animation:slideL .4s 1.8s both">Revenus en direct</div>
+    <div style="position:absolute;left:40px;top:792px;animation:popIn .4s 1.40s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:10px 20px;font-weight:900;font-size:28px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.2)">Tout est clair&nbsp;!
+        <svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" style="position:absolute;left:46px;bottom:-21px"><path d="M2 0 L8 22 L22 0 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M3 -1 H21" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+    <div style="position:absolute;left:70px;top:872px;animation:fadeUp .5s 0.90s both">
+      <div style="position:relative;width:150px;height:150px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : il a trouvé la solution" style="display:block;width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:51px;height:51px;border-radius:50%;background:#1D5C8A;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.30s both"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- signature électronique -->
+  <sc-if value="{{s6}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#0F3D5E;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">SIGNATURE ÉLECTRONIQUE</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1;white-space:nowrap">
+      <div style="font-size:120px;color:#0F3D5E;animation:slam .45s .2s both">Signé</div>
+      <div style="font-size:60px;color:{{accent}};margin-top:6px;animation:wordIn .4s .5s both">du bout du doigt.</div>
+    </div>
+    <div style="position:absolute;left:190px;top:450px;width:340px;height:620px;border-radius:44px;background:#FFFFFF;border:9px solid #0A2538;box-sizing:border-box;padding:40px 20px;animation:phoneUp .6s .3s both"><div style="font-family:'DM Mono',monospace;font-size:13px;letter-spacing:3px;color:#B83D0C">CONTRAT DE BAIL</div><div style="font-weight:800;font-size:20px;color:#0F3D5E;margin-top:6px">Appartement T3 · Paris</div><div style="margin-top:11px;width:100%;height:9px;background:#E3E8E6;transform-origin:left;animation:growX .4s 0.80s both"></div><div style="margin-top:11px;width:92%;height:9px;background:#E3E8E6;transform-origin:left;animation:growX .4s 0.90s both"></div><div style="margin-top:11px;width:96%;height:9px;background:#E3E8E6;transform-origin:left;animation:growX .4s 1.00s both"></div><div style="margin-top:11px;width:70%;height:9px;background:#E3E8E6;transform-origin:left;animation:growX .4s 1.10s both"></div><div style="margin-top:20px;font-size:15px;color:#4B6270">Signature du locataire</div><div style="margin-top:8px;height:150px;border:2px dashed #C0CCCB;border-radius:3px"><svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 220 80" fill="none"><path d="M8 58 C 22 12, 40 8, 44 46 S 62 74, 76 40 S 98 8, 108 50 S 132 70, 146 30 C 152 18, 162 22, 160 40 S 176 66, 196 34 L 212 44" stroke="#0F3D5E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;animation:draw 1.1s 1.1s both"></path></svg></div><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#DDF1E6;color:#145C3B;font-weight:700;font-size:16px;animation:popIn .35s 2.30s both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"></path></svg>Signé</div><div style="padding:7px 14px;border-radius:999px;background:#DCE8F1;color:#0F3D5E;font-weight:700;font-size:16px;animation:popIn .35s 2.50s both">Horodaté · archivé</div></div></div>
+    <div style="position:absolute;left:560px;top:566px;animation:popIn .4s 2.00s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Facile&nbsp;!
+        <svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" style="position:absolute;left:40px;bottom:-21px"><path d="M2 0 L8 22 L22 0 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M3 -1 H21" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+    <div style="position:absolute;left:552px;top:644px;animation:fadeUp .5s 0.90s both">
+      <div style="position:relative;width:140px;height:140px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : son bail est signé en ligne" style="display:block;width:140px;height:140px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:50px;height:50px;border-radius:50%;background:#1D5C8A;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.30s both"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- relances automatiques -->
+  <sc-if value="{{s7}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#0F3D5E;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">AUTOMATISATION</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:76px;color:#0F3D5E;animation:wordIn .4s .25s both">Relances</div>
+      <div style="font-size:76px;white-space:nowrap;color:{{accent}};animation:wordIn .4s .45s both">automatiques.</div>
+    </div>
+    <div style="position:absolute;left:70px;right:70px;top:470px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;box-shadow:12px 12px 0 #D6DEDB;animation:fadeUp .5s .5s both">
+      <div style="display:flex;align-items:center;padding:20px 24px;border-bottom:1.5px solid #D6DEDB"><div style="flex-grow:1;font-weight:700;font-size:24px">Appt B1</div><div style="padding:7px 16px;border-radius:999px;background:#DDF1E6;color:#145C3B;font-weight:700;font-size:18px">Réglé</div></div>
+      <div style="display:flex;align-items:center;padding:20px 24px;border-bottom:1.5px solid #D6DEDB"><div style="flex-grow:1;font-weight:700;font-size:24px">Studio 3</div><div style="padding:7px 16px;border-radius:999px;background:#DCE8F1;color:#0F3D5E;font-weight:700;font-size:18px">Rappel envoyé</div></div>
+      <div style="display:flex;align-items:center;padding:20px 24px"><div style="flex-grow:1;font-weight:700;font-size:24px">Villa</div><div style="padding:7px 16px;border-radius:999px;background:#0F3D5E;color:#FFFFFF;font-weight:700;font-size:18px;animation:popIn .35s 1.3s both">Relance envoyée</div></div>
+    </div>
+    <div style="position:absolute;left:70px;right:70px;top:820px;display:flex;align-items:flex-start;gap:14px;background:#DCE8F1;color:#0A2538;border:2px solid #0F3D5E;border-radius:3px;padding:18px 20px;box-shadow:0 14px 30px rgba(10,37,56,.3);animation:slideL .4s 1.6s both">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <div><div style="font-family:'DM Mono',monospace;font-size:15px;letter-spacing:2px;color:#9A3209">RAPPEL AVANT ÉCHÉANCE</div><div style="font-size:21px;margin-top:3px">Votre loyer arrive à échéance dans 3 jours.</div></div>
+    </div>
+    <div style="position:absolute;left:70px;right:70px;top:950px;display:flex;align-items:flex-start;gap:14px;background:#0A2538;color:#FFFFFF;border-radius:3px;padding:18px 20px;box-shadow:0 14px 30px rgba(10,37,56,.3);animation:slideR .4s 2s both">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F0763F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></svg>
+      <div><div style="font-family:'DM Mono',monospace;font-size:15px;letter-spacing:2px;color:#F0763F">E-MAIL</div><div style="font-size:21px;margin-top:3px">Votre quittance est disponible.</div></div>
+    </div>
+    <div style="position:absolute;left:56px;top:1046px;animation:fadeUp .5s 0.80s both">
+      <div style="position:relative;width:136px;height:136px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : les relances partent toutes seules" style="display:block;width:136px;height:136px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:48px;height:48px;border-radius:50%;background:#D9480F;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.20s both"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:216px;top:1090px;animation:popIn .4s 1.30s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Zéro oubli&nbsp;!
+        <svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" style="position:absolute;left:-21px;bottom:12px"><path d="M24 2 L0 20 L24 16 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M23 3 V15" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 6 : vitrine publique -->
+  <sc-if value="{{s8}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:#0F3D5E">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#C2410C;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">VITRINE PUBLIQUE</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1;color:#FFFFFF">
+      <div style="font-size:70px;animation:wordIn .4s .2s both">Plus de</div>
+      <div style="font-size:120px;color:#F0763F;animation:slam .45s .45s both">clients.</div>
+    </div>
+    <div style="position:absolute;left:190px;top:440px;width:340px;height:620px;border-radius:44px;background:#FFFFFF;border:9px solid #0A2538;box-sizing:border-box;padding:38px 18px;display:flex;flex-direction:column;gap:12px;color:#0A2538;animation:phoneUp .6s .4s both">
+      <div style="font-weight:800;font-size:18px;white-space:nowrap;color:#0F3D5E">Trouvez votre prochain bien</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="padding:5px 12px;border-radius:999px;background:#0F3D5E;color:#FFFFFF;font-weight:600;font-size:13px">Location</div>
+        <div style="padding:5px 12px;border-radius:999px;border:1.5px solid #C0CCCB;font-weight:600;font-size:13px">Vente</div>
+        <div style="padding:5px 12px;border-radius:999px;border:1.5px solid #C0CCCB;font-weight:600;font-size:13px">Terrain</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div style="position:relative;border:1.5px solid #D6DEDB;border-radius:3px;overflow:hidden;background:#FFFFFF;animation:fadeUp .4s 0.90s both">
+            <div style="height:78px;background:#1D5C8A;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v16"></path><path d="M8 8h2M14 8h2M8 12h2M14 12h2M8 16h2M14 16h2"></path></svg></div>
+            <div style="padding:8px 9px"><div style="font-weight:700;font-size:14px;white-space:nowrap">Appartement T3</div><div style="font-size:12px;color:#4B6270">Paris · Location</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:#B83D0C;margin-top:5px;white-space:nowrap">1 850 €/mois</div></div>
+            <div style="position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#D9480F" stroke="#D9480F" stroke-width="2" style="animation:popIn .35s 1.6s both"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg></div>
+          </div>
+          <div style="position:relative;border:1.5px solid #D6DEDB;border-radius:3px;overflow:hidden;background:#FFFFFF;animation:fadeUp .4s 1.05s both">
+            <div style="height:78px;background:#0F3D5E;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F0763F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"></path><path d="M9 21v-6h6v6"></path></svg></div>
+            <div style="padding:8px 9px"><div style="font-weight:700;font-size:14px;white-space:nowrap">Maison 4 pièces</div><div style="font-size:12px;color:#4B6270">Lyon · Vente</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:#B83D0C;margin-top:5px;white-space:nowrap">420 000 €</div></div>
+          </div>
+          <div style="position:relative;border:1.5px solid #D6DEDB;border-radius:3px;overflow:hidden;background:#FFFFFF;animation:fadeUp .4s 1.20s both">
+            <div style="height:78px;background:#D9480F;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l9-6 9 6v11"></path><path d="M7 21v-5h4v5M14 13h3v3h-3z"></path></svg></div>
+            <div style="padding:8px 9px"><div style="font-weight:700;font-size:14px;white-space:nowrap">Villa 5 pièces</div><div style="font-size:12px;color:#4B6270">Dakar · Vente</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:#B83D0C;margin-top:5px;white-space:nowrap">85 000 000 F CFA</div></div>
+          </div>
+          <div style="position:relative;border:1.5px solid #D6DEDB;border-radius:3px;overflow:hidden;background:#FFFFFF;animation:fadeUp .4s 1.35s both">
+            <div style="height:78px;background:#2B5270;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"></path><path d="M5 20V9l4-3 4 3v11"></path><path d="M15 20v-6h4v6"></path></svg></div>
+            <div style="padding:8px 9px"><div style="font-weight:700;font-size:14px;white-space:nowrap">Terrain 300 m²</div><div style="font-size:12px;color:#4B6270">Abidjan · Vente</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:#B83D0C;margin-top:5px;white-space:nowrap">12 000 000 F CFA</div></div>
+          </div>
+        </div>
+    </div>
+    <div style="position:absolute;right:40px;top:420px;padding:12px 18px;background:#C2410C;color:#FFFFFF;border-radius:3px;font-weight:800;font-size:22px;transform:rotate(4deg);animation:popIn .4s 1.3s both">Visible sur Google</div>
+    <div style="position:absolute;left:50px;right:50px;top:1078px;display:flex;align-items:center;gap:14px;background:#0A2538;color:#FFFFFF;border-radius:3px;padding:18px 20px;box-shadow:0 16px 36px rgba(0,0,0,.4);animation:slideL .45s 2s both">
+      <div style="width:50px;height:50px;flex-shrink:0;border-radius:50%;background:#D9480F;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="1"></rect><path d="M16 3v4M8 3v4M3 11h18"></path></svg></div>
+      <div><div style="font-family:'DM Mono',monospace;font-size:14px;letter-spacing:2px;color:#F0763F">NOUVELLE DEMANDE DE VISITE</div><div style="font-size:20px;margin-top:3px">Appartement T3 · samedi 10 h</div></div>
+    </div>
+    <div style="position:absolute;left:560px;top:488px;animation:popIn .4s 1.60s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Génial&nbsp;!
+        <svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" style="position:absolute;left:40px;bottom:-21px"><path d="M2 0 L8 22 L22 0 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M3 -1 H21" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+    <div style="position:absolute;left:556px;top:566px;animation:fadeUp .5s 1.10s both">
+      <div style="position:relative;width:138px;height:138px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : sa vitrine lui amène des clients" style="display:block;width:138px;height:138px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #D6DEDB,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:49px;height:49px;border-radius:50%;background:#D9480F;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.50s both"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-7 7-7s7 3 7 7"></path><path d="M19 8v6M16 11h6"></path></svg></div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- 7 : locataires paient (fond orange) -->
+  <sc-if value="{{s9}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:#C2410C">
+    <div style="position:absolute;right:56px;top:96px;padding:8px 18px;background:#FFFFFF;color:#9A3209;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">LOCATAIRES</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1;color:#FFFFFF">
+      <div style="font-size:104px;white-space:nowrap;animation:slam .45s .2s both">Paiement</div>
+      <div style="font-size:70px;animation:wordIn .4s .5s both">en ligne.</div>
+    </div>
+    <div style="position:absolute;left:190px;top:450px;width:340px;height:640px;border-radius:44px;background:#FFFFFF;border:9px solid #0A2538;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;animation:phoneUp .6s .3s both">
+      <div style="font-weight:800;font-size:22px;color:#0F3D5E">Payer mon loyer</div>
+      <div style="border:2px solid #D9480F;border-radius:3px;padding:14px;font-weight:700;font-size:18px">Carte bancaire</div>
+      <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:14px;font-weight:700;font-size:18px">Orange Money</div>
+      <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:14px;font-weight:700;font-size:18px">Wave</div>
+      <div style="border:1.5px solid #D6DEDB;border-radius:3px;padding:14px;font-weight:700;font-size:18px">MTN Mobile Money</div>
+      <div style="position:relative;margin-top:auto;background:#0F3D5E;color:#FFFFFF;border-radius:12px;padding:18px;text-align:center;font-weight:800;font-size:20px;animation:press .25s 1.7s both">Payer maintenant
+        <div aria-hidden="true" style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #F0763F;animation:ripple .6s 1.7s both"></div>
+      </div>
+      <div style="position:absolute;inset:0;background:#0F3D5E;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:popIn .4s 2.1s both">
+        <div style="width:96px;height:96px;border-radius:50%;background:#D9480F;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"></path></svg></div>
+        <div style="font-weight:900;font-size:28px">Paiement reçu</div>
+        <div style="font-family:'DM Mono',monospace;font-size:15px;letter-spacing:2px;color:#B7D0E2">QUITTANCE ENVOYÉE</div>
+      </div>
+    </div>
+    <svg aria-hidden="true" width="34" height="38" viewBox="0 0 24 28" style="position:absolute;left:0;top:0;animation:cur 1.3s .5s both"><path d="M2 2v20l5.5-5 3.5 8 3.5-1.5-3.5-8H18z" fill="#0A2538" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+    <div style="position:absolute;left:560px;top:540px;animation:popIn .4s 1.50s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Simple&nbsp;!
+        <svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" style="position:absolute;left:40px;bottom:-21px"><path d="M2 0 L8 22 L22 0 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M3 -1 H21" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+    <div style="position:absolute;left:552px;top:618px;animation:fadeUp .5s 0.80s both">
+      <div style="position:relative;width:140px;height:140px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : le loyer est payé en ligne" style="display:block;width:140px;height:140px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:50px;height:50px;border-radius:50%;background:#0F3D5E;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.20s both"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path></svg></div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- quittances PDF -->
+  <sc-if value="{{s10}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#C2410C;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">QUITTANCES PDF</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1;white-space:nowrap">
+      <div style="font-size:96px;color:#0F3D5E;animation:slam .45s .2s both">Quittance</div>
+      <div style="font-size:76px;color:{{accent}};margin-top:6px;animation:wordIn .4s .5s both">automatique.</div>
+    </div>
+    <div style="position:absolute;left:90px;right:90px;top:430px;height:560px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;box-shadow:12px 12px 0 #D6DEDB;padding:30px;box-sizing:border-box;animation:fadeUp .5s .4s both"><div style="position:absolute;right:-2px;top:-2px;padding:6px 14px;background:#D9480F;color:#FFFFFF;font-family:'DM Mono',monospace;font-size:14px;letter-spacing:2px">PDF</div><div style="display:flex;align-items:center;gap:10px"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64" fill="none"><rect x="41" y="9" width="11" height="12" rx="1.5" fill="#D9480F"></rect><g stroke="#0F3D5E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 31 32 13 53 29"></path><path d="M23 35v20"></path><path d="M32 55V35h10a7 7 0 0 1 0 14H32"></path></g></svg><div style="flex-grow:1;font-weight:800;font-size:15px;color:#0F3D5E;letter-spacing:0">ImmoPlatform Pro</div></div><div style="font-family:'DM Mono',monospace;font-size:13px;color:#4B6270;margin-top:14px">N° Q-2026-0142</div><div style="font-weight:900;font-size:28px;color:#0F3D5E;margin-top:4px">Quittance de loyer</div><div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:12px;font-size:18px;border-bottom:1.5px solid #D6DEDB;padding:9px 0;animation:fadeUp .3s 0.80s both"><span style="color:#4B6270">Locataire</span><span style="font-weight:700;text-align:right">A. Ndiaye</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:18px;border-bottom:1.5px solid #D6DEDB;padding:9px 0;animation:fadeUp .3s 0.92s both"><span style="color:#4B6270">Bien</span><span style="font-weight:700;text-align:right">Appartement T3</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:18px;border-bottom:1.5px solid #D6DEDB;padding:9px 0;animation:fadeUp .3s 1.04s both"><span style="color:#4B6270">Période</span><span style="font-weight:700;text-align:right">Novembre 2026</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:18px;border-bottom:1.5px solid #D6DEDB;padding:9px 0;animation:fadeUp .3s 1.16s both"><span style="color:#4B6270">Montant</span><span style="font-weight:700;text-align:right">1 850 €</span></div></div><div style="margin-top:11px;width:100%;height:14px;background:#E3E8E6;transform-origin:left;animation:growX .4s 1.40s both"></div><div style="margin-top:11px;width:84%;height:14px;background:#E3E8E6;transform-origin:left;animation:growX .4s 8.40s both"></div><div style="position:absolute;right:28px;bottom:30px;width:118px;height:118px;border-radius:50%;border:4px solid #D9480F;color:#B83D0C;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'DM Mono',monospace;animation:stamp .45s 1.70s both"><div style="font-size:24px;font-weight:500;letter-spacing:3px">PAYÉ</div><div style="font-size:10px;letter-spacing:0;margin-top:2px;white-space:nowrap">ImmoPlatform Pro</div></div></div>
+    <div style="position:absolute;left:90px;right:90px;top:1030px;display:flex;align-items:center;gap:12px;background:#0A2538;color:#FFFFFF;border-radius:3px;padding:16px 20px;animation:slideL .45s 1.40s both"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0763F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></svg><div style="font-size:19px">Envoyée par e-mail au locataire</div></div>
+    <div style="position:absolute;left:34px;top:850px;animation:fadeUp .5s 0.80s both">
+      <div style="position:relative;width:130px;height:130px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : la quittance est partie toute seule" style="display:block;width:130px;height:130px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:46px;height:46px;border-radius:50%;background:#1E7A50;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.20s both"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 14l2 2 4-4"></path></svg></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:190px;top:906px;animation:popIn .4s 1.60s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Pratique&nbsp;!
+        <svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" style="position:absolute;left:-21px;bottom:12px"><path d="M24 2 L0 20 L24 16 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M23 3 V15" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- propriétaires -->
+  <sc-if value="{{s11}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#D9480F;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">PROPRIÉTAIRES</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1">
+      <div style="font-size:84px;color:#0F3D5E;animation:wordIn .4s .2s both">Tout est</div>
+      <div style="font-size:84px;color:{{accent}};animation:wordIn .4s .4s both">transparent.</div>
+    </div>
+    <div style="position:absolute;left:90px;right:90px;top:470px;height:520px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;box-shadow:12px 12px 0 #D6DEDB;padding:34px;box-sizing:border-box;animation:fadeUp .5s .4s both">
+      <div style="position:absolute;right:-2px;top:-2px;padding:6px 14px;background:#0F3D5E;color:#FFFFFF;font-family:'DM Mono',monospace;font-size:15px;letter-spacing:2px">EUR</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;letter-spacing:3px;color:#B83D0C">COMPTE-RENDU DE GESTION</div>
+      <div style="font-weight:900;font-size:32px;margin-top:8px;color:#0F3D5E">Relevé du mois · euros</div>
+      <div style="margin-top:26px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;justify-content:space-between;font-size:21px;border-bottom:1.5px solid #D6DEDB;padding-bottom:12px;animation:fadeUp .3s .8s both"><span>Loyers encaissés</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;color:#4B6270"><span>1 296 €</span></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;border-bottom:1.5px solid #D6DEDB;padding-bottom:12px;animation:fadeUp .3s .95s both"><span>Dépenses et honoraires</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;color:#4B6270"><span>− 287 €</span></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:23px;font-weight:800;color:#0F3D5E;animation:fadeUp .3s 1.1s both"><span>Reversement</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace"><span>1 009 €</span></span></div>
+      </div>
+      <div style="position:absolute;right:34px;bottom:44px;border:5px solid #D9480F;color:#B83D0C;font-family:'DM Mono',monospace;font-weight:500;font-size:30px;letter-spacing:4px;padding:10px 20px;animation:stamp .4s 1.6s both">ENVOYÉ</div>
+    </div>
+    <div style="position:absolute;left:90px;right:90px;top:510px;height:520px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;box-shadow:12px 12px 0 #D6DEDB;padding:34px;box-sizing:border-box;animation:fadeUp .5s 2.30s both">
+      <div style="position:absolute;right:-2px;top:-2px;padding:6px 14px;background:#0F3D5E;color:#FFFFFF;font-family:'DM Mono',monospace;font-size:15px;letter-spacing:2px">F CFA</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;letter-spacing:3px;color:#B83D0C">COMPTE-RENDU DE GESTION</div>
+      <div style="font-weight:900;font-size:32px;margin-top:8px;color:#0F3D5E">Relevé du mois · francs CFA</div>
+      <div style="margin-top:26px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;justify-content:space-between;font-size:21px;border-bottom:1.5px solid #D6DEDB;padding-bottom:12px;animation:fadeUp .3s 2.70s both"><span>Loyers encaissés</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;color:#4B6270"><span>850 000 F CFA</span></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;border-bottom:1.5px solid #D6DEDB;padding-bottom:12px;animation:fadeUp .3s 2.85s both"><span>Dépenses et honoraires</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;color:#4B6270"><span>− 188 000 F CFA</span></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:23px;font-weight:800;color:#0F3D5E;animation:fadeUp .3s 3.00s both"><span>Reversement</span><span style="display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace"><span>662 000 F CFA</span></span></div>
+      </div>
+      <div style="position:absolute;right:34px;bottom:44px;border:5px solid #D9480F;color:#B83D0C;font-family:'DM Mono',monospace;font-weight:500;font-size:30px;letter-spacing:4px;padding:10px 20px;animation:stamp .4s 3.50s both">ENVOYÉ</div>
+    </div>
+    <div style="position:absolute;left:56px;top:1046px;animation:fadeUp .5s 1.00s both">
+      <div style="position:relative;width:136px;height:136px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : ses propriétaires voient tout" style="display:block;width:136px;height:136px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:48px;height:48px;border-radius:50%;background:#2B5270;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.40s both"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:216px;top:1090px;animation:popIn .4s 1.60s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:9px 20px;font-weight:900;font-size:26px;letter-spacing:-1px;white-space:nowrap;box-shadow:0 10px 24px rgba(10,37,56,.25)">Transparent&nbsp;!
+        <svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" style="position:absolute;left:-21px;bottom:12px"><path d="M24 2 L0 20 L24 16 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M23 3 V15" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- confiance -->
+  <sc-if value="{{s12}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0">
+    <div style="position:absolute;left:56px;top:96px;padding:8px 18px;background:#0F3D5E;color:#FFFFFF;border-radius:999px;font-family:'DM Mono',monospace;font-size:20px;letter-spacing:3px;animation:popIn .35s .1s both">SÉCURITÉ &amp; CONFIANCE</div>
+    <div style="position:absolute;left:56px;right:56px;top:170px;font-weight:900;letter-spacing:-2px;line-height:1;white-space:nowrap">
+      <div style="font-size:72px;color:#0F3D5E;animation:wordIn .4s .2s both">Votre argent.</div>
+      <div style="font-size:72px;color:#0F3D5E;animation:wordIn .4s .4s both">Vos données.</div>
+      <div style="font-size:96px;color:{{accent}};margin-top:6px;animation:slam .45s .7s both">Protégés.</div>
+    </div>
+    <div style="position:absolute;left:56px;right:56px;top:520px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;align-items:center;gap:16px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;padding:18px 20px;box-shadow:8px 8px 0 #D6DEDB;animation:slideL .4s 1.00s both">
+        <div style="width:64px;height:64px;flex-shrink:0;border-radius:3px;background:#D9480F;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path><path d="M16 15h2"></path></svg></div>
+        <div><div style="font-weight:800;font-size:24px;color:#0F3D5E">Loyers versés sur votre compte</div><div style="font-size:17px;color:#4B6270;margin-top:2px">L'argent ne transite pas par la plateforme</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;padding:18px 20px;box-shadow:8px 8px 0 #D6DEDB;animation:slideL .4s 1.30s both">
+        <div style="width:64px;height:64px;flex-shrink:0;border-radius:3px;background:#0F3D5E;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+        <div><div style="font-weight:800;font-size:24px;color:#0F3D5E">Données chiffrées</div><div style="font-size:17px;color:#4B6270;margin-top:2px">Hébergées en France, isolées entre agences</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;padding:18px 20px;box-shadow:8px 8px 0 #D6DEDB;animation:slideL .4s 1.60s both">
+        <div style="width:64px;height:64px;flex-shrink:0;border-radius:3px;background:#1D5C8A;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M10 8h4M10 12h4M11 17h2"></path></svg></div>
+        <div><div style="font-weight:800;font-size:24px;color:#0F3D5E">Double authentification</div><div style="font-size:17px;color:#4B6270;margin-top:2px">Connexion protégée par un code</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;background:#FFFFFF;border:2px solid #0F3D5E;border-radius:3px;padding:18px 20px;box-shadow:8px 8px 0 #D6DEDB;animation:slideL .4s 1.90s both">
+        <div style="width:64px;height:64px;flex-shrink:0;border-radius:3px;background:#2B5270;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <div><div style="font-weight:800;font-size:24px;color:#0F3D5E">Conforme RGPD</div><div style="font-size:17px;color:#4B6270;margin-top:2px">Export et suppression des données</div></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:56px;top:1010px;animation:fadeUp .5s 0.90s both">
+      <div style="position:relative;width:150px;height:150px">
+        <img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : il a trouvé la solution" style="display:block;width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box">
+        <div aria-hidden="true" style="position:absolute;right:-6px;bottom:-4px;width:51px;height:51px;border-radius:50%;background:#1E7A50;border:3px solid #FFFFFF;display:flex;align-items:center;justify-content:center;animation:popIn .4s 1.30s both"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:236px;top:1060px;animation:popIn .4s 1.40s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border:2px solid #0F3D5E;border-radius:20px;padding:10px 22px;font-weight:900;font-size:30px;letter-spacing:-1px;box-shadow:0 10px 24px rgba(10,37,56,.2)">Rassuré&nbsp;!
+        <svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26" style="position:absolute;left:-21px;bottom:12px"><path d="M24 2 L0 20 L24 16 Z" fill="#FFFFFF" stroke="#0F3D5E" stroke-width="2" stroke-linejoin="round"></path><path d="M23 3 V15" stroke="#FFFFFF" stroke-width="4"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- fin -->
+  <sc-if value="{{s13}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:#0A2538;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center;padding:0 50px">
+    <div style="width:150px;height:150px;background:#F7F8F5;border-radius:3px;display:flex;align-items:center;justify-content:center;animation:popIn .45s .1s both">
+      <svg role="img" aria-label="Logo ImmoPlatform Pro" width="112" height="112" viewBox="0 0 64 64" fill="none"><rect x="41" y="9" width="11" height="12" rx="1.5" fill="#D9480F"></rect><g stroke="#0F3D5E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 31 32 13 53 29"></path><path d="M23 35v20"></path><path d="M32 55V35h10a7 7 0 0 1 0 14H32"></path></g></svg>
+    </div>
+    <div style="font-weight:900;font-size:60px;letter-spacing:-2px;color:#FFFFFF;animation:fadeUp .4s .3s both">ImmoPlatform <span style="color:#F0763F">Pro</span></div>
+    <div style="font-weight:900;font-size:58px;line-height:1.05;letter-spacing:-2px;color:#FFFFFF;white-space:nowrap">
+      <div style="animation:wordIn .4s .6s both">Gagnez du temps.</div>
+      <div style="color:#F0763F;margin-top:10px;animation:wordIn .4s .9s both">Rassurez</div>
+      <div style="color:#F0763F;animation:wordIn .4s 1s both">vos clients.</div>
+    </div>
+    <div style="margin-top:12px;padding:22px 40px;background:#D9480F;color:#FFFFFF;border-radius:12px;font-weight:800;font-size:30px;animation:popIn .4s 1.3s both,pulseBtn 1.4s 1.8s infinite">Essai gratuit 15 jours</div>
+    <div style="font-family:'DM Mono',monospace;font-size:18px;letter-spacing:2px;color:#D6DEDB;margin-top:-14px;animation:fadeIn .4s 1.5s both">SANS CARTE BANCAIRE</div>
+    <div style="font-family:'DM Mono',monospace;font-size:24px;letter-spacing:3px;color:#B7D0E2;animation:fadeIn .4s 1.6s both">WWW.IMMOPLATFORMPRO.COM</div>
+    <div style="position:absolute;left:40px;top:1018px;animation:fadeUp .5s 1.8s both">
+      <div style="position:relative;width:150px;height:150px"><img src="/_blob/0d47c113f5a83a96deaa91b4a56aafc0" alt="Le même homme, les poings levés : il a trouvé la solution" style="display:block;width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #FFFFFF;box-shadow:0 0 0 3px #0F3D5E,0 14px 30px rgba(10,37,56,.35);box-sizing:border-box"><svg aria-hidden="true" width="48" height="58" viewBox="0 0 64 78" fill="none" style="position:absolute;right:-10px;top:-22px"><circle cx="32" cy="32" r="30" fill="#F5B544" opacity=".3" style="animation:glow 1.2s ease-in-out infinite"></circle><path d="M20 44 Q8 30 18 16 Q32 2 46 16 Q56 30 44 44 Z" fill="#F5B544" stroke="#FFFFFF" stroke-width="2"></path><rect x="21" y="44" width="22" height="10" rx="2" fill="#C0CCCB"></rect><rect x="24" y="56" width="16" height="5" rx="2" fill="#8CA0AA"></rect><path d="M32 -2 V6 M60 12 L54 17 M4 12 L10 17" stroke="#F5B544" stroke-width="4" stroke-linecap="round" transform="translate(0 4)"></path></svg></div>
+    </div>
+    <div style="position:absolute;left:206px;top:1040px;animation:popIn .4s 2.2s both">
+      <div style="position:relative;background:#FFFFFF;color:#0F3D5E;border-radius:20px;padding:14px 26px;font-weight:900;font-size:34px;letter-spacing:-1px;box-shadow:0 10px 24px rgba(0,0,0,.35)">Trouvé&nbsp;!
+        <svg aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" style="position:absolute;left:-18px;bottom:14px"><path d="M26 0 L0 18 L26 14 Z" fill="#FFFFFF"></path></svg>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{showSubs}}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute;left:0;right:0;bottom:120px;display:flex;justify-content:center;pointer-events:none;padding:0 40px;z-index:4">
+    <div style="max-width:620px;padding:12px 22px;border-radius:3px;background:rgba(10,37,56,.9);color:#FFFFFF;font-size:28px;font-weight:600;line-height:1.3;text-align:center">{{caption}}</div>
+  </div>
+  </sc-if>
+
+  <div style="position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:12px;z-index:4">
+    <button onClick="{{toggleSound}}" aria-label="{{soundLabel}}" style="min-height:52px;padding:0 22px;border-radius:12px;border:2px solid #0F3D5E;background:{{soundBg}};color:{{soundFg}};font-family:'Archivo',sans-serif;font-size:19px;font-weight:700;cursor:pointer">{{soundLabel}}</button>
+    <button onClick="{{restart}}" aria-label="Rejouer la vidéo" style="min-height:52px;padding:0 22px;border-radius:12px;border:2px solid #0F3D5E;background:#FFFFFF;color:#0F3D5E;font-family:'Archivo',sans-serif;font-size:19px;font-weight:600;cursor:pointer">Rejouer</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D9480F","options":["#D9480F","#0F3D5E","#1D5C8A"]},"subtitles":{"editor":"boolean","default":false},"musicVolume":{"editor":"range","default":0.7,"min":0,"max":0.7,"step":0.05},"voiceRate":{"editor":"range","default":1.08,"min":0.8,"max":1.3,"step":0.02},"$preview":{"width":720,"height":1280}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, sound: false };
+    this.total = 44.6;
+    this.voiceUrl = '/_blob/676f4a681b2f9f3c0eee789b5c5b1b0e';
+    this.bounds = [2.8, 4.84, 7.32, 10.3, 14.6, 17.61, 20.69, 23.26, 26.21, 29.02, 31.9, 36.05, 38.99, 44.6];
+    this.lines = [
+      "Vos loyers, encore sur un cahier ?",
+      "Des relances oubliées ?",
+      "Des impayés qui s'accumulent ?",
+      "Plus simple : ImmoPlatform Pro !",
+      "Indépendant, agence, grand portefeuille : pour vous !",
+      "Un bien ou cent, sur un seul écran.",
+      "Vos baux ? Signés du bout du doigt !",
+      "Les relances partent toutes seules !",
+      "Et votre vitrine attire de nouveaux clients !",
+      "Vos locataires peuvent payer en ligne !",
+      "La quittance PDF part toute seule !",
+      "Vos propriétaires voient tout, en euros ou en francs CFA.",
+      "Votre argent et vos données sont protégés.",
+      "Gagnez du temps : essayez gratuitement 15 jours !"
+    ];
+    this.lastIdx = -1;
+  }
+  sceneAt(t) {
+    const i = this.bounds.findIndex((b) => t < b);
+    return i < 0 ? this.bounds.length - 1 : i;
+  }
+  componentDidMount() {
+    if (window.speechSynthesis) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
+    this.timer = setInterval(() => {
+      if (this.state.sound && this.voice && !this.voiceFailed) {
+        const v = this.voice;
+        let vt = v.ended ? this.state.t + 0.1 : v.currentTime;
+        if (v.ended && vt >= this.total) { v.currentTime = 0; v.play().catch(() => {}); vt = 0; }
+        const vi = this.sceneAt(vt);
+        if (vi !== this.lastIdx) { this.lastIdx = vi; }
+        this.setState({ t: vt });
+        return;
+      }
+      const next = this.state.t + 0.1 >= this.total ? 0 : this.state.t + 0.1;
+      const idx = this.sceneAt(next);
+      if (this.state.sound && this.speaking && Date.now() < this.speakUntil && idx !== this.sceneAt(this.state.t)) return;
+      if (idx !== this.lastIdx) {
+        this.lastIdx = idx;
+        if (this.state.sound) { this.speak(idx); if (idx > 0) this.riser(idx === 3 || idx === 12); }
+      }
+      this.setState({ t: next });
+    }, 100);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    this.stopAudio();
+  }
+  pickVoice() {
+    const synth = window.speechSynthesis;
+    if (!synth) return null;
+    const voices = synth.getVoices().filter((v) => /^fr/i.test(v.lang));
+    const female = /(amélie|amelie|audrey|aurélie|aurelie|marie|céline|celine|denise|eloise|élise|elise|julie|léa|lea|virginie|hortense|sylvie|chantal|vivienne|femme|female|google français)/i;
+    const natural = /(natural|neural|online|premium|enhanced)/i;
+    return voices.find((v) => female.test(v.name) && natural.test(v.name))
+      || voices.find((v) => natural.test(v.name) && !/(henri|remy|rémy|paul|thomas|daniel|male)/i.test(v.name))
+      || voices.find((v) => female.test(v.name))
+      || voices.find((v) => /fr-FR/i.test(v.lang))
+      || voices[0] || null;
+  }
+  speak(idx) {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(this.lines[idx].replace(/ImmoPlatform/g, 'Immo Platform'));
+    u.lang = 'fr-FR';
+    const v = this.pickVoice();
+    if (v) u.voice = v;
+    u.rate = this.props.voiceRate ?? 1.08;
+    u.pitch = 1.15;
+    u.volume = 1;
+    this.speaking = true;
+    this.speakUntil = Date.now() + (u.text.length / (12 * u.rate) + 2) * 1000;
+    this.utt = u;
+    const done = () => { if (this.utt === u) { this.speaking = false; this.duck(false); } };
+    u.onstart = () => this.duck(true);
+    u.onend = done;
+    u.onerror = done;
+    synth.speak(u);
+  }
+  duck(on) {
+    if (!this.master || !this.ctx) return;
+    const base = (this.props.musicVolume ?? 0.7) * 0.22;
+    this.master.gain.setTargetAtTime(on ? base * 0.55 : base, this.ctx.currentTime, 0.2);
+  }
+  riser(big) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    const dur = big ? 0.9 : 0.35;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(i / len, big ? 1.5 : 0.6) * (big ? 1 : (1 - i / len) * 2);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+    const now = ctx.currentTime;
+    bp.frequency.setValueAtTime(big ? 300 : 1200, now);
+    bp.frequency.exponentialRampToValueAtTime(big ? 8000 : 5000, now + dur);
+    const g = ctx.createGain(); g.gain.value = big ? 0.6 : 0.25;
+    src.connect(bp); bp.connect(g); g.connect(this.master);
+    src.start();
+    if (big) {
+      const o = ctx.createOscillator(); const og = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(90, now + dur);
+      o.frequency.exponentialRampToValueAtTime(30, now + dur + 0.6);
+      og.gain.setValueAtTime(0.9, now + dur);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.7);
+      o.connect(og); og.connect(this.master); o.start(now + dur); o.stop(now + dur + 0.75);
+    }
+  }
+  startMusic() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    this.ctx = ctx;
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.gain.setTargetAtTime((this.props.musicVolume ?? 0.7) * 0.22, ctx.currentTime, 0.2);
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ctx.destination);
+    this.master = master;
+    // bus des nappes, « pompé » par la grosse caisse
+    const pump = ctx.createGain(); pump.gain.value = 1; pump.connect(master);
+    const noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    // progression énergique : la mineur – fa – do – sol
+    const chords = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 52, 55, 60], [55, 59, 62, 67]];
+    const bassN = [33, 29, 36, 31];
+    const lead = [[76, 72, 69, 72, 76, 79, 76, 72], [77, 72, 69, 72, 77, 81, 77, 72], [79, 76, 72, 76, 79, 84, 79, 76], [79, 74, 71, 74, 79, 83, 79, 74]];
+    const beat = 60 / 128;
+    const bar = beat * 4;
+    let start = ctx.currentTime + 0.05;
+    let n = 0;
+    const noise = (at, vol, type, freq, len) => {
+      const s2 = ctx.createBufferSource(); s2.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      s2.connect(f); f.connect(g); g.connect(master); s2.start(at); s2.stop(at + len + 0.02);
+    };
+    const kick = (at) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(160, at);
+      o.frequency.exponentialRampToValueAtTime(45, at + 0.11);
+      g.gain.setValueAtTime(0.95, at);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + 0.32);
+      pump.gain.setValueAtTime(0.25, at);
+      pump.gain.linearRampToValueAtTime(1, at + beat * 0.8);
+    };
+    const schedule = () => {
+      while (start < ctx.currentTime + 2) {
+        const c = n % 4;
+        const intro = n === 0;
+        // nappe en accords plaqués sur chaque croche
+        for (let k = 0; k < 8; k++) {
+          const at = start + k * (beat / 2);
+          chords[c].forEach((m) => {
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = (m % 2 ? 7 : -7);
+            const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = intro ? 900 : 1800;
+            g.gain.setValueAtTime(0, at);
+            g.gain.linearRampToValueAtTime(0.022, at + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, at + beat * 0.45);
+            o.connect(f); f.connect(g); g.connect(pump); o.start(at); o.stop(at + beat * 0.5);
+          });
+        }
+        // mélodie en doubles croches
+        for (let k = 0; k < 16; k++) {
+          if (intro && k % 2) continue;
+          const at = start + k * (beat / 4);
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = 'square'; o.frequency.value = hz(lead[c][k % 8]);
+          const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3200;
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(0.028, at + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
+          o.connect(f); f.connect(g); g.connect(master); o.start(at); o.stop(at + 0.14);
+        }
+        for (let b = 0; b < 4; b++) {
+          const at = start + b * beat;
+          if (!intro || b > 1) kick(at);
+          if (!intro && (b === 1 || b === 3)) { noise(at, 0.32, 'bandpass', 1800, 0.16); noise(at + 0.012, 0.22, 'highpass', 3000, 0.1); }
+          if (!intro) {
+            // basse rebondissante en croches décalées
+            [0.5, 0.75].forEach((off) => {
+              const bt = at + beat * off;
+              const bo = ctx.createOscillator(); const bg = ctx.createGain();
+              bo.type = 'sawtooth'; bo.frequency.value = hz(bassN[c] + (off === 0.75 ? 12 : 0));
+              const bf = ctx.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.value = 600;
+              bg.gain.setValueAtTime(0, bt);
+              bg.gain.linearRampToValueAtTime(0.13, bt + 0.01);
+              bg.gain.exponentialRampToValueAtTime(0.0001, bt + beat * 0.22);
+              bo.connect(bf); bf.connect(bg); bg.connect(master); bo.start(bt); bo.stop(bt + beat * 0.25);
+            });
+            noise(at + beat / 2, 0.11, 'highpass', 8000, 0.09);
+          }
+          for (let h = 0; h < 4; h++) if (!intro && h % 2 === 1) noise(at + h * beat / 4, 0.045, 'highpass', 9000, 0.03);
+        }
+        start += bar; n++;
+      }
+    };
+    schedule();
+    this.musicTimer = setInterval(schedule, 400);
+  }
+  stopAudio() {
+    if (this.voice) { this.voice.pause(); this.voice = null; }
+    this.speaking = false;
+    this.utt = null;
+    clearInterval(this.musicTimer);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (this.ctx) { try { this.ctx.close(); } catch (e) {} }
+    this.ctx = null; this.master = null;
+  }
+  renderVals() {
+    const t = this.state.t;
+    const idx = this.sceneAt(t);
+    const sound = this.state.sound;
+    const flags = {};
+    for (let i = 0; i < 14; i++) flags['s' + i] = idx === i;
+    return Object.assign(flags, {
+      accent: this.props.accent ?? '#D9480F',
+      progress: (t / this.total * 100).toFixed(2) + '%',
+      wipeKey: false,
+      caption: this.lines[idx],
+      showSubs: this.props.subtitles ?? false,
+      soundLabel: sound ? 'Couper le son' : 'Activer voix et musique',
+      soundBg: sound ? '#FFFFFF' : '#0F3D5E',
+      soundFg: sound ? '#0F3D5E' : '#FFFFFF',
+      toggleSound: () => {
+        if (sound) { this.stopAudio(); this.setState({ sound: false }); return; }
+        this.lastIdx = 0;
+        this.voiceFailed = false;
+        const v = new Audio(this.voiceUrl);
+        v.volume = Math.min(1, (this.props.musicVolume ?? 0.7) / 0.7);
+        const fallback = () => { if (this.voiceFailed) return; this.voiceFailed = true; this.startMusic(); this.speak(this.sceneAt(this.state.t)); };
+        v.onerror = fallback;
+        this.voice = v;
+        v.play().catch(fallback);
+        this.setState({ sound: true, t: 0 });
+      },
+      restart: () => {
+        this.lastIdx = 0;
+        this.setState({ t: 0 });
+        if (sound && this.voice && !this.voiceFailed) { this.voice.currentTime = 0; this.voice.play().catch(() => {}); this.duck(true); }
+        else if (sound) this.speak(0);
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>
