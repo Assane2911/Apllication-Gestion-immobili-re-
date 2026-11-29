@@ -141,8 +141,9 @@ describe("noms des formules", () => {
 
 /**
  * Les infobulles des boutons de relance annonçaient « par email et par WhatsApp » sans condition. WhatsApp ne
- * s'AJOUTE à l'email que si la formule le permet (Professionnel et au-delà) et si WhatsApp est en service : sinon,
- * seul l'email part. Les deux infobulles doivent donc dire que WhatsApp est conditionnel, dans chaque langue.
+ * s'AJOUTE à l'email que si la formule le permet (Professionnel et au-delà) ; et le canal n'est pas encore ouvert
+ * (prévu avec les premiers clients) : pour l'instant seul l'email part. Les deux infobulles doivent donc présenter
+ * WhatsApp comme conditionnel à la formule, dans chaque langue.
  */
 describe("infobulles des relances", () => {
   const formule: Record<string, RegExp> = {

@@ -126,7 +126,7 @@ Le module de paiement (`backend/src/services/payment.service.ts`) est conçu pou
 
 ### WhatsApp, connexion Google et suivi des erreurs
 
-- **WhatsApp** : les rappels de loyer partent aussi par WhatsApp (API Meta Cloud) quand `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID` sont renseignés, avec des modèles de message approuvés par Meta ; sans eux, l'envoi est simulé et rien ne part.
+- **WhatsApp** : les rappels de loyer partent aussi par WhatsApp (API Meta Cloud) quand `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID` sont renseignés, avec des modèles de message approuvés par Meta ; sans eux, l'envoi est simulé et rien ne part. **Canal pas encore ouvert aux clients** : l'ouverture est prévue avec les premiers clients payants (cible : environ 100) ; d'ici là, les textes de l'application annoncent WhatsApp comme « à venir » et seul l'e-mail est présenté comme disponible.
 - **Connexion avec Google** (gestionnaires) : `GOOGLE_CLIENT_ID` (backend) et `VITE_GOOGLE_CLIENT_ID` (frontend), identiques ; vides, la route et le bouton sont désactivés.
 - **Sentry** : `SENTRY_DSN` (backend) et `VITE_SENTRY_DSN` (frontend) ; vides, rien n'est envoyé.
 

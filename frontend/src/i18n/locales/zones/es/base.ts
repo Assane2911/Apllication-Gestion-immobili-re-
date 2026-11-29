@@ -406,7 +406,7 @@ const zone: ZoneBase = {
       chooseCountry: "Elegir el prefijo",
       willBeSaved: "Se guardará como: {{numero}}",
       incomplete: "Número incompleto: {{numero}}",
-      missingCountry: "Este número no indica ningún país. Elija el prefijo para que pueda recibir los recordatorios de WhatsApp.",
+      missingCountry: "Este número no indica ningún país. Elija el prefijo para que pueda recibir los futuros recordatorios de WhatsApp.",
     },
     emailLink: {
       copyAria: "Copiar la dirección {{adresse}}",

@@ -406,7 +406,7 @@ const zone: ZoneBase = {
       chooseCountry: "Choose the country code",
       willBeSaved: "Will be saved as: {{numero}}",
       incomplete: "Incomplete number: {{numero}}",
-      missingCountry: "This number names no country. Choose the country code so it can receive WhatsApp reminders.",
+      missingCountry: "This number names no country. Choose the country code so it can receive the upcoming WhatsApp reminders.",
     },
     emailLink: {
       copyAria: "Copy the address {{adresse}}",

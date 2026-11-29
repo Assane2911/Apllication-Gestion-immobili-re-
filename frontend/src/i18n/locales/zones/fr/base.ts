@@ -404,7 +404,7 @@ const zone = {
       chooseCountry: "Choisir l'indicatif",
       willBeSaved: "Sera enregistré : {{numero}}",
       incomplete: "Numéro incomplet : {{numero}}",
-      missingCountry: "Ce numéro n'indique aucun pays. Choisissez l'indicatif pour qu'il puisse recevoir les rappels WhatsApp.",
+      missingCountry: "Ce numéro n'indique aucun pays. Choisissez l'indicatif pour qu'il puisse recevoir les futurs rappels WhatsApp.",
     },
     emailLink: {
       copyAria: "Copier l'adresse {{adresse}}",
