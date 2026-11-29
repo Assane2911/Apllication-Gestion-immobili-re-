@@ -14,7 +14,7 @@ const zone: ZoneLanding = {
         timeline: "Calendario de recordatorios de un alquiler impagado",
         steps: { due: "Vencimiento del alquiler", first: "Recordatorio amistoso", second: "Segundo recordatorio", third: "Último recordatorio", end: "Fin de los recordatorios automáticos: el resto le corresponde" },
         summary: "Recordatorio amistoso a D+{{first}}, segundo a D+{{second}}, último a D+{{third}}.",
-        note: "Cada recordatorio sale por correo al titular y a los coinquilinos; WhatsApp con el plan Profesional. También puede avisar a los avalistas.",
+        note: "Cada recordatorio sale por correo al titular y a los coinquilinos; WhatsApp en proceso de puesta en marcha (plan Profesional). También puede avisar a los avalistas.",
         cta: "Activar los recordatorios durante la prueba",
       },
     stickyCta: "Pruébelo gratis",

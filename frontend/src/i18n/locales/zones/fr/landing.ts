@@ -12,7 +12,7 @@ const zone = {
         timeline: "Calendrier des relances d'un loyer impayé",
         steps: { due: "Échéance du loyer", first: "Relance amiable", second: "Deuxième relance", third: "Dernière relance", end: "Fin des relances automatiques : la suite vous revient" },
         summary: "Relance amiable à J+{{first}}, deuxième relance à J+{{second}}, dernière relance à J+{{third}}.",
-        note: "Chaque relance part par e-mail au titulaire et aux colocataires ; WhatsApp avec la formule Professionnel. Vous pouvez aussi prévenir les garants.",
+        note: "Chaque relance part par e-mail au titulaire et aux colocataires ; WhatsApp en cours de mise en service (formule Professionnel). Vous pouvez aussi prévenir les garants.",
         cta: "Activer les relances pendant l'essai",
       },
     stickyCta: "Essayer gratuitement",
