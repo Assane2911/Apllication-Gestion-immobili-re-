@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { _resetMetaPixelStateForTests, isMetaPixelConfigured, loadMetaPixel, trackMetaPageView } from "./metaPixel";
+import { _resetMetaPixelStateForTests, isMetaPixelConfigured, loadMetaPixel, trackMetaEvent, trackMetaPageView } from "./metaPixel";
 
 describe("metaPixel", () => {
   beforeEach(() => {
@@ -149,5 +149,49 @@ describe("metaPixel", () => {
 
       expect(window.fbq).toBeTypeOf("function");
     });
+  });
+});
+
+// Conversion d'inscription : même règle que la vue de page (consentement, site public seulement), et jamais de donnée personnelle.
+describe("trackMetaEvent", () => {
+  beforeEach(() => {
+    _resetMetaPixelStateForTests();
+    document.head.querySelectorAll("script[src*='fbevents']").forEach((el) => el.remove());
+    delete window.fbq;
+    delete window._fbq;
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("n'a aucun effet tant que le visiteur n'a pas accepté la publicité (pixel non chargé)", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    trackMetaEvent("CompleteRegistration", "/inscription");
+    expect(window.fbq).toBeUndefined();
+    expect(document.head.querySelector("script[src*='fbevents']")).toBeNull();
+  });
+
+  it("envoie l'événement standard CompleteRegistration depuis la page d'inscription, sans aucun paramètre", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel("/inscription");
+    const depart = window.fbq!.queue!.length;
+
+    trackMetaEvent("CompleteRegistration", "/inscription");
+
+    expect(window.fbq!.queue!.slice(depart)).toEqual([
+      ["consent", "grant"],
+      ["track", "CompleteRegistration"],
+    ]);
+  });
+
+  it("rien ne part depuis une page de l'application : la mesure y est coupée", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel("/inscription");
+    const depart = window.fbq!.queue!.length;
+
+    trackMetaEvent("CompleteRegistration", "/dashboard");
+
+    expect(window.fbq!.queue!.slice(depart)).toEqual([["consent", "revoke"]]);
   });
 });

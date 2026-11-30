@@ -113,7 +113,7 @@ const LIGNES: Record<IdFormule, ReturnType<typeof ligne>[]> = {
     ligne("whiteLabel", "Marque blanche : logo, tampon et en-tête de l'agence"),
     ligne("messaging", "Messagerie directe avec les locataires"),
     ligne("leaseAlerts", "Alertes de fin de bail & renouvellement"),
-    ligne("multiChannelReminders", "Rappels automatiques par email ; WhatsApp en cours de mise en service"),
+    ligne("multiChannelReminders", "Rappels automatiques par email ; WhatsApp à venir"),
     ligne("prioritySupport", "Support prioritaire : réponse sous un jour ouvré"),
   ],
   ENTERPRISE: [

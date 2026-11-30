@@ -66,6 +66,24 @@ export function loadMetaPixel(chemin: string = window.location.pathname): void {
   if (estPagePublique(chemin)) window.fbq("track", "PageView");
 }
 
+/**
+ * Événements de conversion envoyés au pixel Meta, avec les noms STANDARD de Meta (reconnus tels quels pour optimiser la
+ * diffusion des annonces vers les inscriptions). Aucun ne porte de donnée personnelle : ni e-mail, ni nom, ni téléphone,
+ * ni identifiant de compte.
+ */
+export type EvenementMeta = "CompleteRegistration";
+
+/**
+ * Signale une conversion au pixel Meta — sans effet tant que le visiteur n'a pas accepté la publicité (script non chargé),
+ * et jamais depuis une page de l'application (la mesure y est coupée). L'inscription se fait sur une page publique.
+ */
+export function trackMetaEvent(nom: EvenementMeta, chemin: string = window.location.pathname): void {
+  if (!chargee || !window.fbq) return;
+  reglerMesurePour(chemin);
+  if (!estPagePublique(chemin)) return;
+  window.fbq("track", nom);
+}
+
 /** Réservé aux tests : remet l'état interne à zéro entre deux cas. */
 export function _resetMetaPixelStateForTests(): void {
   chargee = false;

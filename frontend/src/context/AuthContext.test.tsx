@@ -4,6 +4,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
 import { trackEvent } from "../utils/analytics";
+import { trackMetaEvent } from "../utils/metaPixel";
 import { AuthProvider } from "./AuthContext";
 import { useAuth } from "./auth";
 
@@ -13,6 +14,9 @@ vi.mock("../api/client", () => ({
 
 // Les événements de conversion ne partent que si le visiteur a accepté la mesure : on vérifie ici ce que le contexte demande d'envoyer.
 vi.mock("../utils/analytics", async (importOriginal) => ({ ...(await importOriginal<typeof import("../utils/analytics")>()), trackEvent: vi.fn() }));
+
+// Même règle pour le pixel Meta : le contexte demande l'événement d'inscription, le pixel décide (consentement, page publique).
+vi.mock("../utils/metaPixel", async (importOriginal) => ({ ...(await importOriginal<typeof import("../utils/metaPixel")>()), trackMetaEvent: vi.fn() }));
 
 const mockedApi = vi.mocked(api, { deep: true });
 
@@ -72,6 +76,7 @@ describe("AuthProvider", () => {
     mockedApi.get.mockReset();
     mockedApi.post.mockReset();
     vi.mocked(trackEvent).mockClear();
+    vi.mocked(trackMetaEvent).mockClear();
   });
 
   it("register : signale une inscription par e-mail, sans aucune donnée personnelle", async () => {
@@ -95,6 +100,53 @@ describe("AuthProvider", () => {
 
     await waitFor(() => expect(trackEvent).toHaveBeenCalledWith({ nom: "sign_up", params: { method: "email" } }));
     expect(JSON.stringify(vi.mocked(trackEvent).mock.calls)).not.toContain("nouveau@test.local");
+  });
+
+  it("register : signale aussi l'inscription au pixel Meta, sans aucune donnée personnelle", async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockResolvedValueOnce({ data: { pendingVerification: true } });
+    function Inscription() {
+      const { register } = useAuth();
+      return (
+        <button type="button" onClick={() => register("nouveau@test.local", "Password123!", "SN")}>
+          s'inscrire
+        </button>
+      );
+    }
+    render(
+      <AuthProvider>
+        <Inscription />
+      </AuthProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: "s'inscrire" }));
+
+    await waitFor(() => expect(trackMetaEvent).toHaveBeenCalledWith("CompleteRegistration"));
+    expect(JSON.stringify(vi.mocked(trackMetaEvent).mock.calls)).not.toContain("nouveau@test.local");
+  });
+
+  it("register refusé par le serveur : aucune conversion n'est signalée, ni à Google ni à Meta", async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockRejectedValueOnce(new Error("refus"));
+    function Inscription() {
+      const { register } = useAuth();
+      return (
+        <button type="button" onClick={() => register("nouveau@test.local", "Password123!", "SN").catch(() => undefined)}>
+          s'inscrire
+        </button>
+      );
+    }
+    render(
+      <AuthProvider>
+        <Inscription />
+      </AuthProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: "s'inscrire" }));
+
+    await waitFor(() => expect(mockedApi.post).toHaveBeenCalled());
+    expect(trackEvent).not.toHaveBeenCalled();
+    expect(trackMetaEvent).not.toHaveBeenCalled();
   });
 
   it("démarre sans utilisateur et sans appel réseau quand localStorage est vide", async () => {

@@ -208,7 +208,8 @@ describe("deviseFacturee / tarifPourDevise — résolution de la devise facturé
     // À mettre à jour quand le compte WhatsApp Business réel est en place (voir env META_WHATSAPP_*).
     const pro = SUBSCRIPTION_PLANS.find((p) => p.id === "PRO")!;
     const ligne = pro.features.find((f) => /WhatsApp/.test(f))!;
-    expect(ligne).toContain("en cours de mise en service");
+    expect(ligne).toContain("à venir");
+    expect(ligne).not.toContain("en cours de mise en service");
   });
 
   it("n'annonce pas d'export Excel : les exports comptables sont des fichiers CSV ou texte", () => {
