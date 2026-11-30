@@ -145,7 +145,7 @@ export function _resetAnalyticsStateForTests(): void {
  * Aucun ne porte de donnée personnelle : ni e-mail, ni nom, ni téléphone, ni identifiant de compte.
  */
 export type EvenementAnalytics =
-  | { nom: "sign_up"; params: { method: "email" } }
+  | { nom: "sign_up"; params: { method: "email" | "google" } }
   | { nom: "login"; params: { method: "password" | "google" } }
   | { nom: "generate_lead"; params: { lead_type: string } };
 
