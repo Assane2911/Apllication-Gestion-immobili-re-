@@ -352,7 +352,7 @@ export default function AdminListingsPage() {
                                 key={cle}
                                 type="button"
                                 onClick={() => ajouterMotif(t(`admin.listings.quick.${cle}`))}
-                                className="cursor-pointer border border-slate-400 bg-white px-2.5 py-1 text-xs text-slate-800 transition-colors hover:border-orange-700 hover:text-orange-700"
+                                className="cursor-pointer rounded-[var(--rayon-bouton)] border border-slate-400 bg-white px-2.5 py-1 text-xs text-slate-800 transition-colors hover:border-orange-700 hover:text-orange-700"
                               >
                                 {t(`admin.listings.quickLabel.${cle}`)}
                               </button>

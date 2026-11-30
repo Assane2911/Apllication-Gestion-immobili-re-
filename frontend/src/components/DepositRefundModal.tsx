@@ -169,7 +169,7 @@ export default function DepositRefundModal({ contract, onSuccess, onClose }: Dep
           </button>
           <span className="font-mono text-[10px] uppercase tracking-wider text-slate-600">{t("components.depositRefundModal.quickLabel")}</span>
           {(["cleaning", "painting", "repairs"] as const).map((cle) => (
-            <button key={cle} type="button" onClick={() => addRow(t(`components.depositRefundModal.quick.${cle}`))} className="cursor-pointer border border-slate-400 bg-white px-2 py-0.5 text-xs text-ink-900 hover:border-ink-900">
+            <button key={cle} type="button" onClick={() => addRow(t(`components.depositRefundModal.quick.${cle}`))} className="cursor-pointer rounded-[var(--rayon-bouton)] border border-slate-400 bg-white px-2 py-0.5 text-xs text-ink-900 hover:border-ink-900">
               + {t(`components.depositRefundModal.quick.${cle}`)}
             </button>
           ))}

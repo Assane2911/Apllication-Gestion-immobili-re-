@@ -569,7 +569,7 @@ export default function ListingsPage() {
                   </button>
                 </>
               ) : (
-                <button type="button" onClick={() => publier(listing)} disabled={publicationId === listing.id} className="cursor-pointer border border-ink-900 bg-ink-900 px-2.5 py-1 text-white transition-colors hover:border-orange-700 hover:bg-orange-700 disabled:opacity-60">
+                <button type="button" onClick={() => publier(listing)} disabled={publicationId === listing.id} className="cursor-pointer rounded-[var(--rayon-bouton)] border border-ink-900 bg-ink-900 px-2.5 py-1 text-white transition-colors hover:border-orange-700 hover:bg-orange-700 disabled:opacity-60">
                   {publicationId === listing.id ? t("manager.listings.share.publishing") : t("manager.listings.share.publish")}
                 </button>
               )}
