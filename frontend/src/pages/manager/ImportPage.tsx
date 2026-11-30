@@ -266,7 +266,7 @@ export default function ImportPage() {
         <FileUp size={28} strokeWidth={1.5} aria-hidden="true" className="text-ink-900" />
         <label
           htmlFor="import-fichier"
-          className="inline-flex cursor-pointer items-center gap-2 border border-ink-900 bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--rayon-bouton)] border border-ink-900 bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
         >
           {t("manager.import.chooseFile")}
         </label>

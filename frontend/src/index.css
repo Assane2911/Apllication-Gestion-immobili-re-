@@ -502,6 +502,7 @@ html [data-surface="app"] input[type="file"]::file-selector-button {
   margin-right: 0.75rem;
   padding: 0.4rem 0.85rem;
   border: 1.5px solid var(--color-ink-900);
+  border-radius: var(--rayon-bouton);
   background: #ffffff;
   color: var(--color-ink-900);
   font-family: var(--font-mono);
@@ -532,6 +533,11 @@ html [data-surface="app"] input[type="file"]::file-selector-button:hover {
  *  - les liens soulignés ou à filet : un petit rayon, pour que le survol et le repère de focus aient des coins doux.
  * Restent droits : les barres d'onglets pleine largeur (menu de la page d'accueil), les éléments à bord partiel (border-b,
  * border-l…) sur lesquels l'arrondi n'aurait pas de sens, et les pastilles rondes (déjà rondes).
+ *
+ * PIÈGE : « bord partiel » se reconnaît à la classe EXACTE (`border-r`, `border-r-0`, `border-r-slate-300`), jamais à une recherche
+ * de sous-chaîne. `[class*="border-r"]` attrapait aussi `border-rose-700` et `border-red-…`, `[class*="border-b"]` attrapait
+ * `border-brand-…` et `border-blue-…`, `[class*="border-t"]` `border-teal-…`, `[class*="border-l"]` `border-lime-…` : tout bouton à
+ * trait rouge, dont « Se déconnecter », restait carré. Voir regleBoutonsArrondis.test.ts.
  */
 html
   :is(button, a, [role="button"]):is([class*="py-"]):is([class*="font-semibold"], [class*="font-bold"]):is(
@@ -549,14 +555,14 @@ html
     [class*="border-red-"],
     [class*="border-slate-"],
     [class*="border-brand-"]
-  ):not([class*="rounded-full"], [class*="border-b"], [class*="border-t"], [class*="border-l"], [class*="border-r"], [class*="divide"], [class*="underline"]),
+  ):not([class*="rounded-full"], [class~="border-b"], [class*="border-b-"], [class~="border-t"], [class*="border-t-"], [class~="border-l"], [class*="border-l-"], [class~="border-r"], [class*="border-r-"], [class*="divide"], [class*="underline"]),
 html
   :is(button, a, [role="button"]):is([class*="justify-center"]):is([class*="h-"], [class*="size-"]):is([class*="border"], [class*="bg-"]):not(
     [class*="rounded-full"],
-    [class*="border-b"],
-    [class*="border-t"],
-    [class*="border-l"],
-    [class*="border-r"]
+    [class~="border-b"], [class*="border-b-"],
+    [class~="border-t"], [class*="border-t-"],
+    [class~="border-l"], [class*="border-l-"],
+    [class~="border-r"], [class*="border-r-"]
   ) {
   border-radius: var(--rayon-bouton);
 }
@@ -564,7 +570,7 @@ html
 /* Groupes de bascules ou d'onglets collés : le cadre porte l'arrondi, les segments sont rognés. */
 html
   :is(div, nav, ul, [role="group"], [role="tablist"], [role="radiogroup"]):has(
-    > :is(button, a)[class*="font-mono"]:is([class*="border-r"], [class*="border-l"])
+    > :is(button, a)[class*="font-mono"]:is([class~="border-r"], [class*="border-r-"], [class~="border-l"], [class*="border-l-"])
   ):not(:has(> [class*="lien-plan"]), :has(> [class*="rounded-"])) {
   border-radius: var(--rayon-bouton);
   overflow: hidden;
@@ -574,10 +580,10 @@ html
 html
   :is(button, a):is([class*="font-mono"]):is([class*="border"], [class*="bg-"]):not(
     [class*="rounded-full"],
-    [class*="border-b"],
-    [class*="border-t"],
-    [class*="border-l"],
-    [class*="border-r"],
+    [class~="border-b"], [class*="border-b-"],
+    [class~="border-t"], [class*="border-t-"],
+    [class~="border-l"], [class*="border-l-"],
+    [class~="border-r"], [class*="border-r-"],
     [class*="justify-center"],
     [class*="lien-plan"]
   ):not([role="group"] > *, [role="tablist"] > *, [role="radiogroup"] > *) {

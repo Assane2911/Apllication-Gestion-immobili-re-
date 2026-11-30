@@ -78,7 +78,7 @@ export default function SectionImageAgence({
           />
         )}
         <label
-          className={`inline-flex items-center border border-ink-900 bg-white px-4 py-2 text-sm font-semibold text-ink-900 transition-colors ${
+          className={`inline-flex items-center rounded-[var(--rayon-bouton)] border border-ink-900 bg-white px-4 py-2 text-sm font-semibold text-ink-900 transition-colors ${
             busy ? "cursor-wait opacity-60" : "cursor-pointer hover:bg-ink-900 hover:text-white"
           }`}
         >
