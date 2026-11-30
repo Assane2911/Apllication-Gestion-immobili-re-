@@ -23,6 +23,13 @@ function auMoins(actuelle: number[], minimale: number[]): boolean {
   return true;
 }
 
+/** Borne basse d'une plage de package.json (« ^5.1.2 », « ~2.5.0 », « >=4.6.6 ») : la plus petite version qu'elle autorise. */
+function borneBasse(plage: string): number[] {
+  const m = /^[\^~>=\s]*(\d+)\.(\d+)\.(\d+)/.exec(plage);
+  if (!m) throw new Error(`plage illisible : ${plage}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
 describe("dépendances : versions corrigées des avis de sécurité", () => {
   it("vitest et @vitest/mocker ≥ 5.0.3 (GHSA-qxg6-89mg-rqv8, GHSA-xp26-3454-mjgp : injection de code par l'enregistrement manuel de simulacres)", () => {
     expect(auMoins(version("vitest"), [5, 0, 3])).toBe(true);
@@ -35,7 +42,15 @@ describe("dépendances : versions corrigées des avis de sécurité", () => {
 
   it("package.json n'autorise plus les versions vulnérables de vitest", () => {
     const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8")) as { devDependencies: Record<string, string> };
-    expect(pkg.devDependencies.vitest).toMatch(/^\^5\.0\.([3-9]|\d{2,})/);
-    expect(pkg.devDependencies["@vitest/coverage-v8"]).toMatch(/^\^5\.0\.([3-9]|\d{2,})/);
+    expect(auMoins(borneBasse(pkg.devDependencies.vitest), [5, 0, 3])).toBe(true);
+    expect(auMoins(borneBasse(pkg.devDependencies["@vitest/coverage-v8"]), [5, 0, 3])).toBe(true);
+  });
+
+  it("le garde compare la borne basse : une version plus récente et corrigée passe, une version vulnérable est refusée", () => {
+    expect(auMoins(borneBasse("^5.1.2"), [5, 0, 3])).toBe(true);
+    expect(auMoins(borneBasse("^5.0.3"), [5, 0, 3])).toBe(true);
+    expect(auMoins(borneBasse("^6.0.0"), [5, 0, 3])).toBe(true);
+    expect(auMoins(borneBasse("^5.0.2"), [5, 0, 3])).toBe(false);
+    expect(auMoins(borneBasse("~4.9.9"), [5, 0, 3])).toBe(false);
   });
 });
