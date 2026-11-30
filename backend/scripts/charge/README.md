@@ -37,7 +37,7 @@ node scripts/charge/simuler.js --agences 500 --delai-smtp 1200 --parallele 10
 1. **Compile** le backend (comme en production) si besoin (`--reconstruire` pour forcer).
 2. **Crée un Postgres local** réglé comme votre base de production : 60 connexions maximum et un petit cache (224 Mo). Il est supprimé à la fin (`--garder` pour le conserver).
 3. **Démarre le backend** en plusieurs instances (6 par défaut), chacune avec une seule connexion à la base, comme les fonctions Vercel.
-4. **Remplit la base** avec N agences. Une agence a la formule que sa taille impose : **Starter** 5 biens, **Pro** 20 biens, **Enterprise** 100 biens (une sur dix en a 400). Un bail actif par bien et douze mois de factures payées, dont le mois en cours en partie impayé.
+4. **Remplit la base** avec N agences. Une agence a la formule que sa taille impose : **Starter** 5 biens, **Pro** 20 biens, **Enterprise** 100 biens (une sur dix en a 400). Un bail actif par bien et douze mois de factures payées, dont le mois en cours en partie impayé. Toutes les dates sont relatives au jour du lancement (les onze derniers mois plus le mois en cours) : le kit ne se périme pas, et les écrans de comptes-rendus et de fiscalité sont interrogés sur le mois et l'année du jour.
 5. **Applique la charge** par paliers (10, 20, 40, 100 % des agences connectées en même temps). Chaque gestionnaire enchaîne une session type de 11 requêtes : tableau de bord, notifications, listes, comptes-rendus de gestion, relevé annuel, synthèse fiscale.
 6. **Mesure la tâche quotidienne** d'envoi d'e-mails contre un faux serveur SMTP (délai fixe par message).
 7. **Écrit le rapport**, avec le revenu calculé sur les prix lus dans `subscription.controller.ts` (une seule source de vérité).
@@ -52,6 +52,7 @@ node scripts/charge/simuler.js --agences 500 --delai-smtp 1200 --parallele 10
 | 🔴 KO | plus de 1 % d'erreurs |
 
 - Le palier le plus haut qui reste vert ou orange est le **nombre de gestionnaires connectés en même temps** que le service absorbe sur la machine de test.
+- **Un verdict KO vient d'abord des erreurs, pas de la lenteur.** Le journal de la simulation et le rapport (section « Requêtes en erreur ») nomment chaque requête qui répond une erreur, avec son code. Les messages des instances sont dans `simulation-charge-<port>.log`, dans le dossier temporaire. Le kit utilise le vrai pilote de base de production (`postgres-js`), que les tests (PGlite) n'utilisent pas : il révèle des pannes que la CI ne voit pas.
 - La section « Où est le goulot ? » compare le temps de la base au temps du backend.
 - La section « Tâche quotidienne » projette combien de jours il faut pour envoyer tous les avis d'échéance du mois.
 

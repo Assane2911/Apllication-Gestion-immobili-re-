@@ -329,6 +329,7 @@ async function main() {
     dureeTotale += (Date.now() - debut) / 1000;
     resultats.push({ pct, ...r, verdict: verdict(r) });
     journal(`  -> ${r.debit_req_s} req/s, p95 ${r.global.p95} ms, erreurs ${r.taux_erreur_pct} % : ${resultats[resultats.length - 1].verdict}`);
+    for (const e of r.etapes.filter((x) => x.erreurs > 0)) journal(`     ! ${e.etape} : ${e.erreurs} erreur(s) sur ${e.n} (${e.statuts})`);
   }
   const [{ somme_ms }] = await sql`SELECT coalesce(sum(total_exec_time), 0)::float AS somme_ms FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())`;
   const [{ appels }] = await sql`SELECT coalesce(sum(calls), 0)::bigint::int AS appels FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())`;
@@ -420,6 +421,13 @@ function ecrireRapport({ volumes, nombrePlan, resultats, cron, tarifs, tempsBase
   L.push(`### Les écrans les plus lents au palier ${pire.pct} %`, "", `| Requête | Nombre | Médiane | 95 % sous | Maximum | Erreurs |`, `|---|---|---|---|---|---|`);
   for (const e of etapesPire.slice(0, 5)) L.push(`| ${e.etape} | ${e.n} | ${e.p50} ms | ${e.p95} ms | ${e.max} ms | ${e.erreurs} |`);
   L.push("");
+
+  const enErreur = pire.etapes.filter((e) => e.erreurs > 0);
+  if (enErreur.length > 0) {
+    L.push(`### Requêtes en erreur au palier ${pire.pct} %`, "", `| Requête | Nombre | Erreurs | Codes de réponse |`, `|---|---|---|---|`);
+    for (const e of enErreur) L.push(`| ${e.etape} | ${e.n} | ${e.erreurs} | ${e.statuts} |`);
+    L.push("");
+  }
 
   L.push("### Où est le goulot ?", "");
   L.push(`- Temps de calcul de la base : **${dec(tempsBaseParRequete)} ms par requête** en moyenne, soit ${dec(occupationBase, 2)} cœur de la base occupé en moyenne pendant la charge.`);
