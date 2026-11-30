@@ -149,6 +149,52 @@ describe("AuthProvider", () => {
     expect(trackMetaEvent).not.toHaveBeenCalled();
   });
 
+  function BoutonGoogle() {
+    const { loginWithGoogle } = useAuth();
+    return (
+      <button type="button" onClick={() => void loginWithGoogle("jeton-google")}>
+        continuer avec Google
+      </button>
+    );
+  }
+
+  it("Google, première connexion (compte créé) : signale une inscription à Google Analytics et à Meta, sans donnée personnelle", async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockResolvedValueOnce({
+      data: { token: "jwt-g", created: true, user: { id: "u9", email: "nouveau-google@test.local", role: "MANAGER" } },
+    });
+    render(
+      <AuthProvider>
+        <BoutonGoogle />
+      </AuthProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: "continuer avec Google" }));
+
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith({ nom: "sign_up", params: { method: "google" } }));
+    expect(trackMetaEvent).toHaveBeenCalledWith("CompleteRegistration");
+    expect(trackEvent).toHaveBeenCalledWith({ nom: "login", params: { method: "google" } });
+    expect(JSON.stringify([...vi.mocked(trackEvent).mock.calls, ...vi.mocked(trackMetaEvent).mock.calls])).not.toContain("nouveau-google@test.local");
+  });
+
+  it("Google, reconnexion (compte existant) : aucune inscription n'est signalée", async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockResolvedValueOnce({
+      data: { token: "jwt-g", user: { id: "u9", email: "ancien-google@test.local", role: "MANAGER" } },
+    });
+    render(
+      <AuthProvider>
+        <BoutonGoogle />
+      </AuthProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: "continuer avec Google" }));
+
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith({ nom: "login", params: { method: "google" } }));
+    expect(trackEvent).not.toHaveBeenCalledWith({ nom: "sign_up", params: { method: "google" } });
+    expect(trackMetaEvent).not.toHaveBeenCalled();
+  });
+
   it("démarre sans utilisateur et sans appel réseau quand localStorage est vide", async () => {
     renderAuth();
 

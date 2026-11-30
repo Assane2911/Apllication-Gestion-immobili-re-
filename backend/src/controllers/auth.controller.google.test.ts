@@ -66,6 +66,8 @@ describe("POST /api/auth/google", () => {
     expect(res.body.user.email).toBe("nouveau-google@test.local");
     expect(res.body.user.role).toBe("MANAGER");
     expect(res.body.user.subscription.isTrialActive).toBe(true);
+    // La réponse dit que CETTE connexion a créé le compte : c'est ce qui permet de mesurer l'inscription (Google Analytics, Meta).
+    expect(res.body.created).toBe(true);
 
     const [row] = await testDb.select().from(users).where(eq(users.email, "nouveau-google@test.local"));
     expect(row.googleId).toBe("google-sub-nouveau");
@@ -81,6 +83,7 @@ describe("POST /api/auth/google", () => {
     mockGooglePayload({ sub: "google-sub-repete", email: "repete@test.local", email_verified: true });
     const first = await request(app).post("/api/auth/google").send({ credential: "tok-1" });
     expect(first.status).toBe(200);
+    expect(first.body.created).toBe(true);
 
     // Même sub, mais adresse email différente à Google (ex. l'utilisateur a
     // changé d'adresse principale côté Google) : le compte doit être retrouvé
@@ -90,6 +93,8 @@ describe("POST /api/auth/google", () => {
     expect(second.status).toBe(200);
     expect(second.body.user.id).toBe(first.body.user.id);
     expect(second.body.user.email).toBe("repete@test.local");
+    // Une reconnexion n'est pas une inscription : l'indicateur est ABSENT (et non « faux »), pour que rien ne la compte deux fois.
+    expect(second.body).not.toHaveProperty("created");
 
     const comptes = await testDb.select().from(users).where(eq(users.googleId, "google-sub-repete"));
     expect(comptes).toHaveLength(1);
@@ -108,6 +113,8 @@ describe("POST /api/auth/google", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.user.id).toBe(manager.id);
+    // Lier Google à un compte qui existait déjà (créé par e-mail) n'est pas une nouvelle inscription : elle a déjà été comptée.
+    expect(res.body).not.toHaveProperty("created");
 
     const [row] = await testDb.select().from(users).where(eq(users.id, manager.id));
     expect(row.googleId).toBe("google-sub-liaison");

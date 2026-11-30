@@ -310,7 +310,7 @@ export const registerManager = asyncHandler(async (req: Request, res: Response) 
  * avec 2FA, une fois le code vérifié) pour qu'il n'existe qu'un seul endroit
  * où une session est réellement ouverte.
  */
-async function finalizeLogin(user: typeof users.$inferSelect, res: Response, langue?: Langue | null) {
+async function finalizeLogin(user: typeof users.$inferSelect, res: Response, langue?: Langue | null, compteCree = false) {
   let tenant: typeof tenants.$inferSelect | undefined;
   if (user.role === "TENANT") {
     [tenant] = await db.select().from(tenants).where(eq(tenants.userId, user.id));
@@ -392,6 +392,9 @@ async function finalizeLogin(user: typeof users.$inferSelect, res: Response, lan
 
   res.json({
     token,
+    // Présent (et vrai) UNIQUEMENT quand cette connexion vient de CRÉER le compte (première connexion Google) : l'interface en tire
+    // la mesure d'inscription (Google Analytics, Meta). Absent sinon : une simple reconnexion ne ressemble en rien à une inscription.
+    ...(compteCree ? { created: true } : {}),
     user: {
       id: user.id,
       email: user.email,
@@ -555,6 +558,7 @@ export const loginWithGoogle = asyncHandler(async (req: Request, res: Response) 
   const googleId = payload.sub;
 
   let [user] = await db.select().from(users).where(eq(users.googleId, googleId));
+  let compteCree = false;
 
   if (!user) {
     [user] = await db.select().from(users).where(eq(users.email, email));
@@ -616,6 +620,7 @@ export const loginWithGoogle = asyncHandler(async (req: Request, res: Response) 
       const trialEndsAt = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000); // 15 jours d'essai
 
       const referredByUserId = await trouverParrainParCode(body.referralCode);
+      compteCree = true;
 
       [user] = await db
         .insert(users)
@@ -666,7 +671,7 @@ export const loginWithGoogle = asyncHandler(async (req: Request, res: Response) 
   // Un collaborateur (voir identiteJetonPourManager) peut lier son compte à
   // Google comme n'importe quel gestionnaire : même résolution qu'à la
   // connexion par mot de passe (login).
-  await finalizeLogin(user, res, langueDemandee(req));
+  await finalizeLogin(user, res, langueDemandee(req), compteCree);
 });
 
 const verifyEmailSchema = z.object({

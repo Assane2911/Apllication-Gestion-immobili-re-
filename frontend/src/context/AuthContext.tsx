@@ -132,6 +132,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.twoFactorRequired) return data as TwoFactorRequired;
       const connecte = installSession(data);
       trackEvent({ nom: "login", params: { method: "google" } });
+      // Première connexion Google = inscription : le serveur l'indique (`created`) et seulement alors. Sans cela, une reconnexion
+      // serait comptée comme une inscription à chaque visite.
+      if (data.created === true) {
+        trackEvent({ nom: "sign_up", params: { method: "google" } });
+        trackMetaEvent("CompleteRegistration");
+      }
       return connecte;
     } finally {
       setLoading(false);
