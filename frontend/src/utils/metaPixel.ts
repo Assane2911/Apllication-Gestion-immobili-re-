@@ -2,7 +2,17 @@ import { estPagePublique, estTraficInterne } from "./analytics";
 
 declare global {
   interface Window {
-    fbq?: ((...args: unknown[]) => void) & { queue?: unknown[]; loaded?: boolean; version?: string };
+    fbq?: ((...args: unknown[]) => void) & {
+      queue?: unknown[];
+      loaded?: boolean;
+      version?: string;
+      /** Posée par fbevents.js une fois chargé : tout appel ultérieur doit lui être confié (voir loadMetaPixel). */
+      callMethod?: (...args: unknown[]) => void;
+      push?: unknown;
+      /** Lues par fbevents.js à son chargement (voir loadMetaPixel). */
+      disablePushState?: boolean;
+      allowDuplicatePageViews?: boolean;
+    };
     _fbq?: unknown;
   }
 }
@@ -18,6 +28,11 @@ export function isMetaPixelConfigured(): boolean {
 }
 
 let chargee = false;
+/**
+ * Dernière page publique dont la vue a été envoyée. Le pixel acceptant maintenant plusieurs vues de page (voir loadMetaPixel), c'est ici
+ * qu'on écarte le doublon d'un même chemin envoyé deux fois de suite (chargement du pixel puis effet du bandeau, pour la même page).
+ */
+let dernierePageVue: string | null = null;
 
 /**
  * Coupe (ou rétablit) TOUT ce que le pixel envoie pour la page affichée, y compris ses mesures automatiques (clics sur
@@ -46,12 +61,25 @@ export function loadMetaPixel(chemin: string = window.location.pathname): void {
   chargee = true;
 
   const queue: unknown[] = [];
-  const fbq = function fbq(...args: unknown[]) {
-    queue.push(args);
-  };
-  fbq.queue = queue;
-  fbq.loaded = true;
-  fbq.version = "2.0";
+  const fbq: NonNullable<Window["fbq"]> = Object.assign(
+    (...args: unknown[]) => {
+      // Même règle que le script officiel de Meta : « n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) ».
+      // fbevents.js pose `callMethod` en se chargeant et rejoue la file une seule fois ; à partir de là, un appel qui irait
+      // encore dans la file n'est JAMAIS lu : il se perdrait sans erreur. C'est ce qui est arrivé ici : seuls les appels faits
+      // avant le chargement (init, première vue de page) partaient ; « consent », les vues de page suivantes et
+      // CompleteRegistration disparaissaient, et la coupure de mesure sur l'application ne s'exécutait pas.
+      if (fbq.callMethod) fbq.callMethod.apply(fbq, args);
+      else queue.push(args);
+    },
+    { queue, loaded: true, version: "2.0" }
+  );
+  fbq.push = fbq;
+  // Deux réglages que fbevents.js lit à son chargement. Sans le premier, le pixel envoie lui-même une vue de page À CHAQUE
+  // changement d'adresse du routeur, avant que notre code ait pu couper la mesure : l'adresse d'une page de l'application
+  // partirait chez Meta. Sans le second, il écarte toute vue de page après la première (comportement par défaut), alors que
+  // nous les envoyons nous-mêmes, une par page publique visitée.
+  fbq.disablePushState = true;
+  fbq.allowDuplicatePageViews = true;
   window.fbq = fbq;
   window._fbq = fbq;
 
@@ -62,8 +90,14 @@ export function loadMetaPixel(chemin: string = window.location.pathname): void {
 
   // Avant « init » : sur une page de l'application, rien ne doit partir, pas même les mesures automatiques.
   reglerMesurePour(chemin);
+  // Coupe les mesures automatiques du pixel (clics sur les boutons avec leur texte et leurs classes, métadonnées de page) : seuls
+  // les événements que notre code envoie sont voulus. Doit précéder « init » (documentation de Meta, « Automatic Configuration »).
+  window.fbq("set", "autoConfig", false, id);
   window.fbq("init", id);
-  if (estPagePublique(chemin)) window.fbq("track", "PageView");
+  if (estPagePublique(chemin)) {
+    window.fbq("track", "PageView");
+    dernierePageVue = chemin;
+  }
 }
 
 /**
@@ -87,6 +121,7 @@ export function trackMetaEvent(nom: EvenementMeta, chemin: string = window.locat
 /** Réservé aux tests : remet l'état interne à zéro entre deux cas. */
 export function _resetMetaPixelStateForTests(): void {
   chargee = false;
+  dernierePageVue = null;
 }
 
 /**
@@ -96,6 +131,12 @@ export function _resetMetaPixelStateForTests(): void {
 export function trackMetaPageView(chemin: string = window.location.pathname): void {
   if (!chargee || !window.fbq) return;
   reglerMesurePour(chemin);
-  if (!estPagePublique(chemin)) return;
+  if (!estPagePublique(chemin)) {
+    // Quitter le site public : revenir ensuite sur la même page doit compter comme une nouvelle visite.
+    dernierePageVue = null;
+    return;
+  }
+  if (chemin === dernierePageVue) return;
+  dernierePageVue = chemin;
   window.fbq("track", "PageView");
 }
