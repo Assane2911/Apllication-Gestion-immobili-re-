@@ -39,6 +39,7 @@ describe("metaPixel", () => {
     expect(window.fbq).toBeTypeOf("function");
     expect(window.fbq!.queue).toEqual([
       ["consent", "grant"],
+      ["set", "autoConfig", false, "123456789"],
       ["init", "123456789"],
       ["track", "PageView"],
     ]);
@@ -51,6 +52,7 @@ describe("metaPixel", () => {
     loadMetaPixel("/dashboard");
     expect(window.fbq!.queue).toEqual([
       ["consent", "revoke"],
+      ["set", "autoConfig", false, "123456789"],
       ["init", "123456789"],
     ]);
   });
@@ -97,15 +99,32 @@ describe("metaPixel", () => {
 
   it("trackMetaPageView envoie un événement PageView une fois le pixel chargé", () => {
     vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
-    loadMetaPixel();
+    loadMetaPixel("/");
     const appels = window.fbq!.queue!.length;
 
-    trackMetaPageView();
+    trackMetaPageView("/cgu");
 
     expect(window.fbq!.queue!.slice(appels)).toEqual([
       ["consent", "grant"],
       ["track", "PageView"],
     ]);
+  });
+
+  it("n'envoie pas deux fois de suite la vue de la même page (chargement du pixel puis effet du bandeau), mais compte un retour", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel("/cgu");
+    trackMetaPageView("/cgu");
+    const vues = () => window.fbq!.queue!.filter((a) => (a as unknown[])[0] === "track").length;
+    expect(vues()).toBe(1);
+
+    trackMetaPageView("/landing");
+    trackMetaPageView("/cgu"); // retour sur une page déjà vue : une nouvelle visite
+    expect(vues()).toBe(3);
+
+    // Sortir du site public puis y revenir sur la même page compte aussi.
+    trackMetaPageView("/dashboard");
+    trackMetaPageView("/cgu");
+    expect(vues()).toBe(4);
   });
 
   describe("trafic interne", () => {
@@ -133,6 +152,7 @@ describe("metaPixel", () => {
       expect(document.head.querySelector("script[src*='fbevents']")).not.toBeNull();
       expect(window.fbq!.queue).toEqual([
         ["consent", "grant"],
+        ["set", "autoConfig", false, "123456789"],
         ["init", "123456789"],
         ["track", "PageView"],
       ]);
@@ -193,5 +213,90 @@ describe("trackMetaEvent", () => {
     trackMetaEvent("CompleteRegistration", "/dashboard");
 
     expect(window.fbq!.queue!.slice(depart)).toEqual([["consent", "revoke"]]);
+  });
+});
+
+/**
+ * fbevents.js, une fois chargé, pose `fbq.callMethod` et rejoue la file UNE fois ; ensuite, tout appel qui irait dans la file est perdu
+ * sans erreur (contrat du script officiel de Meta : « n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) »).
+ * Les tests ci-dessus ne regardent que la file, donc ne voyaient pas ce cas : en production, « consent », les vues de page suivantes et
+ * CompleteRegistration partaient dans une file que plus personne ne lisait. Ici, on simule le script en posant `callMethod`.
+ */
+describe("après le chargement de fbevents.js (callMethod posé)", () => {
+  beforeEach(() => {
+    _resetMetaPixelStateForTests();
+    document.head.querySelectorAll("script[src*='fbevents']").forEach((el) => el.remove());
+    delete window.fbq;
+    delete window._fbq;
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** Charge le pixel, puis fait ce que fait fbevents.js : poser callMethod. Retourne l'espion et la longueur de file au départ. */
+  function pixelCharge(chemin: string = "/") {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel(chemin);
+    const callMethod = vi.fn();
+    window.fbq!.callMethod = callMethod;
+    return { callMethod, fileAuDepart: window.fbq!.queue!.length };
+  }
+
+  it("confie CompleteRegistration au pixel, au lieu de l'empiler dans une file que plus personne ne lit", () => {
+    const { callMethod, fileAuDepart } = pixelCharge("/inscription");
+
+    trackMetaEvent("CompleteRegistration", "/inscription");
+
+    expect(callMethod.mock.calls).toEqual([
+      ["consent", "grant"],
+      ["track", "CompleteRegistration"],
+    ]);
+    expect(window.fbq!.queue!.length).toBe(fileAuDepart);
+  });
+
+  it("appelle callMethod avec le pixel lui-même comme contexte (comme le script officiel)", () => {
+    const { callMethod } = pixelCharge();
+
+    window.fbq!("track", "ViewContent");
+
+    expect(callMethod.mock.contexts[0]).toBe(window.fbq);
+  });
+
+  it("confie aussi la coupure de mesure à l'entrée dans l'application : sinon elle ne s'exécuterait jamais", () => {
+    const { callMethod } = pixelCharge("/cgu");
+
+    trackMetaPageView("/dashboard");
+
+    expect(callMethod.mock.calls).toEqual([["consent", "revoke"]]);
+  });
+
+  it("confie la vue d'une nouvelle page publique, mais n'en envoie aucune depuis l'application", () => {
+    const { callMethod } = pixelCharge("/");
+
+    trackMetaPageView("/tenants");
+    trackMetaPageView("/cgu");
+
+    expect(callMethod.mock.calls).toEqual([
+      ["consent", "revoke"],
+      ["consent", "grant"],
+      ["track", "PageView"],
+    ]);
+  });
+
+  it("empêche le pixel d'envoyer lui-même une vue à chaque changement d'adresse (elle partirait avant la coupure de mesure)", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel();
+    expect(window.fbq!.disablePushState).toBe(true);
+    // Sans cela, le pixel écarte toute vue de page après la première, alors que nous les envoyons nous-mêmes.
+    expect(window.fbq!.allowDuplicatePageViews).toBe(true);
+  });
+
+  it("garde la forme du script officiel : push est le pixel lui-même, et la file existe avant le chargement", () => {
+    vi.stubEnv("VITE_META_PIXEL_ID", "123456789");
+    loadMetaPixel();
+    expect(window.fbq!.push).toBe(window.fbq);
+    expect(window.fbq!.callMethod).toBeUndefined();
+    expect(Array.isArray(window.fbq!.queue)).toBe(true);
   });
 });
