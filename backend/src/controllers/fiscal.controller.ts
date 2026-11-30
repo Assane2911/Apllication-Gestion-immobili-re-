@@ -56,7 +56,7 @@ type ExpenseRow = { expense: typeof expenses.$inferSelect; property: Pick<typeof
  * garder qu'une année : 18 000 factures (300 biens, 5 ans) coûtaient 1,6 s à chaque requête, et ce coût grandissait chaque année.
  * Le filtre exact reste fait ensuite, ligne par ligne, sur la date de chaque encaissement : celui-ci n'écarte que ce qui ne peut pas compter.
  */
-function encaisseeDansLAnnee(start: Date, end: Date) {
+export function encaisseeDansLAnnee(start: Date, end: Date) {
   return or(
     exists(
       db
@@ -64,7 +64,13 @@ function encaisseeDansLAnnee(start: Date, end: Date) {
         .from(invoicePayments)
         .where(and(eq(invoicePayments.invoiceId, invoices.id), gte(invoicePayments.paidAt, start), lte(invoicePayments.paidAt, end)))
     ),
-    and(sql`coalesce(${invoices.paidAt}, ${invoices.dueDate}) >= ${start}`, sql`coalesce(${invoices.paidAt}, ${invoices.dueDate}) <= ${end}`)
+    // Les dates sont passées en TEXTE ISO : dans un gabarit `sql`, drizzle ne convertit pas un objet Date, et le pilote postgres-js
+    // (réglé par drizzle pour ne rien sérialiser lui-même) échoue alors à l'envoyer (« Received an instance of Date »). PGlite, lui,
+    // l'accepte : les tests ne le voyaient pas. Une condition sur une COLONNE (gte, lte) convertit, elle, la date correctement.
+    and(
+      sql`coalesce(${invoices.paidAt}, ${invoices.dueDate}) >= ${start.toISOString()}`,
+      sql`coalesce(${invoices.paidAt}, ${invoices.dueDate}) <= ${end.toISOString()}`
+    )
   );
 }
 
