@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { AuthUser, TwoFactorRequired } from "../types";
 import { trackEvent } from "../utils/analytics";
+import { trackMetaEvent } from "../utils/metaPixel";
 import { SESSION_HINT_KEY } from "../utils/sessionLocale";
 import { AuthContext } from "./auth";
 
@@ -145,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // distinguer une adresse libre d'une adresse déjà prise, et donc de
       // tester qui a un compte (voir registerManager côté serveur).
       trackEvent({ nom: "sign_up", params: { method: "email" } });
+      trackMetaEvent("CompleteRegistration");
       return data as { pendingVerification: boolean };
     } finally {
       setLoading(false);
