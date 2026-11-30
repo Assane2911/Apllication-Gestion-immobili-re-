@@ -30,6 +30,11 @@ if (!SECRET) {
 }
 if (PORTS.some((p) => p < 4000)) process.exit(1);
 
+// Le mois et l'année EN COURS : le jeu de données (seed.sql) s'arrête au mois du jour de sa création.
+const MAINTENANT = new Date();
+const MOIS = MAINTENANT.getMonth() + 1;
+const ANNEE = MAINTENANT.getFullYear();
+
 // Une session type, dans l'ordre où l'interface les appelle. {n} = numéro d'agence.
 const SESSION = [
   ["dashboard/stats", "/api/dashboard/stats"],
@@ -40,9 +45,9 @@ const SESSION = [
   ["invoices", "/api/invoices?page=1&pageSize=20"],
   ["tenants", "/api/tenants?page=1&pageSize=20"],
   ["owners", "/api/owners?page=1&pageSize=20"],
-  ["crg (mois)", "/api/crg/o{n}_1?month=10&year=2026"],
-  ["crg (relevé annuel)", "/api/crg/o{n}_1/annual?year=2026"],
-  ["fiscal/synthese", "/api/fiscal/synthese?year=2026"],
+  ["crg (mois)", `/api/crg/o{n}_1?month=${MOIS}&year=${ANNEE}`],
+  ["crg (relevé annuel)", `/api/crg/o{n}_1/annual?year=${ANNEE}`],
+  ["fiscal/synthese", `/api/fiscal/synthese?year=${ANNEE}`],
 ];
 const ETAPES = SCENARIO === "lourd" ? SESSION.filter(([nom]) => nom.startsWith("crg") || nom === "fiscal/synthese" || nom === "dashboard/stats") : SESSION;
 

@@ -3,7 +3,8 @@
 --
 -- Profil : le plan d'une agence suit sa taille, comme les limites de chaque formule (Starter : 5 biens, Pro : 25 biens,
 -- Enterprise : illimité). Les agences Starter ont 5 biens, les Pro 20, les Enterprise 100 (une sur dix en a 400).
--- Un bail actif par bien, douze mois de factures jusqu'au mois d'octobre 2026 (le dernier mois en cours, en partie impayé).
+-- Un bail actif par bien, douze mois de factures jusqu'au mois EN COURS (en partie impayé). Toutes les dates sont relatives
+-- au jour où le jeu de données est créé : le kit ne se périme pas.
 BEGIN;
 
 CREATE TEMP TABLE agence AS
@@ -36,18 +37,19 @@ FROM agence a, LATERAL generate_series(1, a.biens) k;
 
 INSERT INTO contracts (id, property_id, tenant_id, rent, deposit, start_date, end_date, currency, status, payment_day)
 SELECT 'c' || a.n || '_' || k, 'p' || a.n || '_' || k, 't' || a.n || '_' || k, 150000 + (k % 20) * 25000, 300000 + (k % 20) * 50000,
-       timestamp '2025-11-01', timestamp '2028-11-01', 'XOF', 'ACTIVE', 31
+       date_trunc('month', now()) - interval '11 months', date_trunc('month', now()) + interval '25 months', 'XOF', 'ACTIVE', 31
 FROM agence a, LATERAL generate_series(1, a.biens) k;
 
--- Douze mois de factures (nov. 2025 à oct. 2026) : les onze premiers payés ; octobre payé aux 2/3, le reste en attente ou en retard.
+-- Douze mois de factures, les onze mois passés puis le mois en cours : les onze premiers payés ; le mois en cours payé aux 2/3,
+-- le reste en attente ou en retard.
 CREATE TEMP TABLE mois AS
-SELECT i AS rang, (date_trunc('month', timestamp '2025-11-01') + (i - 1) * interval '1 month') AS debut FROM generate_series(1, 12) i;
+SELECT i AS rang, (date_trunc('month', now()) - (12 - i) * interval '1 month') AS debut FROM generate_series(1, 12) i;
 
 INSERT INTO invoices (id, contract_id, period_month, period_year, amount, due_date, currency, status, paid_at, amount_paid, payment_method)
 SELECT 'i' || c.id || '_' || m.rang, c.id, extract(month FROM m.debut)::int, extract(year FROM m.debut)::int, c.rent,
        m.debut + interval '1 month' - interval '1 day', 'XOF',
        CASE WHEN m.rang < 12 OR (abs(hashtext(c.id)) % 3) <> 0 THEN 'PAID' WHEN abs(hashtext(c.id)) % 2 = 0 THEN 'LATE' ELSE 'PENDING' END,
-       CASE WHEN m.rang < 12 OR (abs(hashtext(c.id)) % 3) <> 0 THEN m.debut + interval '1 month' - interval '3 days' END,
+       CASE WHEN m.rang < 12 OR (abs(hashtext(c.id)) % 3) <> 0 THEN least(m.debut + interval '1 month' - interval '3 days', now()) END,
        CASE WHEN m.rang < 12 OR (abs(hashtext(c.id)) % 3) <> 0 THEN c.rent ELSE 0 END,
        CASE WHEN m.rang < 12 OR (abs(hashtext(c.id)) % 3) <> 0 THEN 'MOBILE_MONEY' END
 FROM contracts c, mois m;
@@ -57,7 +59,7 @@ SELECT 'ip' || i.id, i.id, i.amount, i.paid_at, 'MOBILE_MONEY' FROM invoices i W
 
 -- Quelques dépenses et lignes de journal par agence.
 INSERT INTO expenses (id, property_id, title, amount, category, expense_date)
-SELECT 'e' || p.id || '_' || k, p.id, 'Entretien ' || k, 20000 + k * 5000, 'MAINTENANCE', timestamp '2026-03-10' + k * interval '20 days'
+SELECT 'e' || p.id || '_' || k, p.id, 'Entretien ' || k, 20000 + k * 5000, 'MAINTENANCE', date_trunc('day', now()) - interval '240 days' + k * interval '20 days'
 FROM properties p, LATERAL generate_series(1, 2) k WHERE abs(hashtext(p.id)) % 3 = 0;
 
 INSERT INTO activity_logs (id, manager_id, action, actor_label, entity_type, entity_label)
