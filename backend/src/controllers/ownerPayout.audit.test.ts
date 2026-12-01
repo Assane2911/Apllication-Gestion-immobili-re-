@@ -12,7 +12,7 @@ import { formaterMontant } from "../utils/montant";
 
 /**
  * Audit par sabotage de ownerPayout.controller.ts (reversements aux propriétaires). 115 mutations du contrôleur ont été jouées
- * contre les tests existants : 69 survivaient. Ce fichier tue celles qui ont un effet observable. Chaque test dit ce qu'il garde.
+ * contre les tests existants : 66 survivaient. Ce fichier en tue 59 ; les 7 autres n'ont aucun effet observable. Chaque test dit ce qu'il garde.
  *
  * Mutations qui n'ont AUCUN effet observable (équivalentes), donc volontairement non testées :
  *  - `moisAbsolu` décalé d'un mois ou multiplié par 13 au lieu de 12 : la comparaison « mois futur » reste la même pour des mois de 1 à 12 ;
