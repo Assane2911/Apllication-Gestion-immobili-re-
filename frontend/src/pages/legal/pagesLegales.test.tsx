@@ -74,6 +74,37 @@ describe("Pages légales", () => {
     }
   });
 
+  it("indique l'immatriculation de la LLC : registre du Wyoming, date de dépôt et numéro de dépôt — sans que ce numéro soit pris pour un EIN", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MentionsLegalesPage />
+      </MemoryRouter>
+    );
+
+    const texte = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(texte).toContain(
+      "Immatriculation : Secrétaire d'État du Wyoming (Wyoming Secretary of State), dépôt du 21 septembre 2026, numéro de dépôt 2026-002086605"
+    );
+    // Le numéro de dépôt (NNNN-NNNNNNNNN) n'a pas la forme d'un EIN (NN-NNNNNNN), qui reste absent.
+    expect(texte).not.toMatch(/\b\d{2}-\d{7}\b/);
+    expect(texte).not.toContain("EIN");
+  });
+
+  it("publie le téléphone de l'éditeur et celui de Vercel (LCEN, art. 6-III), mais aucun numéro inventé pour Supabase", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MentionsLegalesPage />
+      </MemoryRouter>
+    );
+
+    const texte = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(texte).toContain("Téléphone : +221 76 548 92 93");
+    expect(texte).toContain("440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — téléphone : +1 415 398 5463");
+    // Supabase ne publie pas de numéro : sa ligne d'hébergement n'en porte pas.
+    const ligneSupabase = texte.slice(texte.indexOf("Supabase Pte. Ltd."), texte.indexOf("3. Propriété intellectuelle"));
+    expect(ligneSupabase).not.toMatch(/téléphone/i);
+  });
+
   it("les CGU/CGV ne présentent pas PayDunya comme moyen de payer l'abonnement tant que le compte de l'éditeur n'est pas actif", () => {
     const { container } = render(
       <MemoryRouter>

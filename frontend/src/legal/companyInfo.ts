@@ -10,8 +10,9 @@
  * obligation de l'afficher, et c'est un identifiant fiscal que des fraudeurs exploitent.
  * Il se communique directement aux organismes qui le demandent (Stripe, banque, IRS).
  *
- * La date d'immatriculation de la LLC n'est pas affichée : elle ne figure pas sur
- * la lettre de l'IRS, et on n'affiche pas une date que l'on n'a pas vérifiée.
+ * La date de dépôt et le numéro de dépôt (« Filing ID ») viennent du tampon du Secrétaire
+ * d'État du Wyoming sur les statuts déposés (« FILED : Sep 21 2026 10:10AM », « Original ID »).
+ * Ce sont des informations publiques (registre WyoBiz), à la différence de l'EIN.
  *
  * Ce fichier est la seule source à modifier : les 3 pages légales (mentions-legales,
  * cgu, confidentialite) l'importent toutes.
@@ -25,12 +26,23 @@ export const COMPANY = {
   tradeName: "ImmoPlatform Pro",
   /** Statut juridique. */
   legalStatus: "Société à responsabilité limitée de droit américain (LLC), immatriculée dans l'État du Wyoming (États-Unis)",
+  /** Registre auprès duquel la LLC est immatriculée. */
+  registry: "Secrétaire d'État du Wyoming (Wyoming Secretary of State)",
+  /** Date de dépôt des statuts (tampon « FILED »). */
+  registrationDate: "21 septembre 2026",
+  /** Numéro de dépôt au registre du Wyoming (tampon « Original ID », « Filing ID » sur WyoBiz). */
+  filingId: "2026-002086605",
   /** Numéro SIRET (14 chiffres) — non applicable : société de droit américain. */
   siret: "Non applicable (société de droit américain)",
   /** Adresse professionnelle (celle de la lettre de l'IRS). */
   address: "30 N Gould St, Ste R, Sheridan, WY 82801, États-Unis",
   /** Email de contact pour les questions légales, contractuelles et RGPD. */
   contactEmail: "contact@immoplatformpro.com",
+  /**
+   * Téléphone de l'éditeur, exigé des éditeurs professionnels par l'article 6-III de la LCEN. C'est une seconde ligne, distincte de la
+   * ligne personnelle du représentant : un numéro publié sur un site est aspiré par des robots et ne se retire plus.
+   */
+  phone: "+221 76 548 92 93",
   /** Pays de l'éditeur : celui de son siège (la LLC est américaine ; elle n'a pas d'établissement en France). */
   country: "États-Unis",
   /**
@@ -47,6 +59,12 @@ export const SUBPROCESSORS = {
   hostingFrontendBackend: {
     name: "Vercel Inc.",
     address: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
+    /**
+     * Numéro de téléphone de l'hébergeur, que la LCEN (art. 6-III) demande de mentionner. Source : fiche officielle de Vercel Inc. au Data
+     * Privacy Framework (https://www.dataprivacyframework.gov/participant/6847, rubrique « Dispute Resolution »). Supabase ne publie pas de
+     * numéro : on n'en affiche donc pas pour lui plutôt que d'en inventer un.
+     */
+    phone: "+1 415 398 5463",
     role: "Hébergement du frontend et des fonctions serverless du backend (CDN et exécution du code applicatif).",
   },
   /**

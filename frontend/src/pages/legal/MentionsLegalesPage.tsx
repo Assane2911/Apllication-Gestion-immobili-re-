@@ -16,9 +16,14 @@ export default function MentionsLegalesPage() {
             <>Nom : <strong className="text-slate-900">{COMPANY.fullName}</strong></>,
             <>Statut juridique : {COMPANY.legalStatus}</>,
             <>Représentant légal : {COMPANY.representative} (membre unique)</>,
+            <>
+              Immatriculation : {COMPANY.registry}, dépôt du {COMPANY.registrationDate}, numéro de dépôt{" "}
+              {COMPANY.filingId}
+            </>,
             <>Numéro SIRET : {COMPANY.siret}</>,
             <>Adresse : {COMPANY.address}</>,
             <>Email de contact : {COMPANY.contactEmail}</>,
+            <>Téléphone : {COMPANY.phone}</>,
             <>Pays : {COMPANY.country}</>,
           ]}
         />
@@ -33,7 +38,8 @@ export default function MentionsLegalesPage() {
           items={[
             <>
               <strong className="text-slate-900">{SUBPROCESSORS.hostingFrontendBackend.name}</strong> —{" "}
-              {SUBPROCESSORS.hostingFrontendBackend.address} — hébergement de l'application web et des
+              {SUBPROCESSORS.hostingFrontendBackend.address} — téléphone :{" "}
+              {SUBPROCESSORS.hostingFrontendBackend.phone} — hébergement de l'application web et des
               fonctions serveur.
             </>,
             <>
