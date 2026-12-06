@@ -113,7 +113,8 @@ export default function PolitiqueConfidentialitePage() {
           items={[
             <>
               <strong className="text-slate-900">{SUBPROCESSORS.database.name}</strong> —{" "}
-              {SUBPROCESSORS.database.role} {SUBPROCESSORS.database.address}
+              {SUBPROCESSORS.database.role} Base de données et stockage de fichiers hébergés dans la{" "}
+              {SUBPROCESSORS.database.region}.
             </>,
             <>
               <strong className="text-slate-900">{SUBPROCESSORS.hostingFrontendBackend.name}</strong> —{" "}

@@ -39,7 +39,7 @@ export const COMPANY = {
    */
   governingLaw: "droit français",
   /** Date de dernière mise à jour des documents légaux (à mettre à jour à chaque révision). */
-  lastUpdated: "26 novembre 2026",
+  lastUpdated: "6 décembre 2026",
 };
 
 /** Sous-traitants techniques mentionnés dans la politique de confidentialité. */
@@ -49,9 +49,15 @@ export const SUBPROCESSORS = {
     address: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
     role: "Hébergement du frontend et des fonctions serverless du backend (CDN et exécution du code applicatif).",
   },
+  /**
+   * L'entité qui contracte avec nous est Supabase Pte. Ltd. (Singapour), pas Supabase, Inc. : les conditions d'utilisation de Supabase
+   * (https://supabase.com/terms, section 1) ne retiennent Supabase, Inc. que pour un achat via l'AWS Marketplace. Les données, elles,
+   * sont hébergées en France : `region` le dit à part, pour ne pas le confondre avec l'adresse de la société.
+   */
   database: {
-    name: "Supabase (Supabase Inc.)",
-    address: "Base de données et stockage de fichiers hébergés dans la région eu-west-3 (Paris, France).",
+    name: "Supabase Pte. Ltd.",
+    address: "65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513",
+    region: "région eu-west-3 (Paris, France)",
     role: "Base de données (informations sur les biens, locataires, contrats, paiements) et stockage des fichiers (photos, pièces d'identité, documents).",
   },
   paymentStripe: {

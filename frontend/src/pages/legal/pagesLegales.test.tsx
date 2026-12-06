@@ -93,6 +93,23 @@ describe("Pages légales", () => {
     expect(texte).toContain("Les identifiants PayDunya que le Gestionnaire enregistre pour son agence sont conservés chiffrés");
   });
 
+  it("l'hébergeur de la base est l'entité qui contracte, Supabase Pte. Ltd., avec son adresse de Singapour ; les données restent à Paris", () => {
+    // Les conditions d'utilisation de Supabase ne retiennent Supabase, Inc. que pour un achat via l'AWS Marketplace.
+    for (const Page of [MentionsLegalesPage, PolitiqueConfidentialitePage]) {
+      const { container, unmount } = render(
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      );
+      const texte = (container.textContent ?? "").replace(/\s+/g, " ");
+      expect(texte).toContain("Supabase Pte. Ltd.");
+      expect(texte).not.toContain("Supabase Inc.");
+      expect(texte).toContain("région eu-west-3 (Paris, France)");
+      if (Page === MentionsLegalesPage) expect(texte).toContain("65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513");
+      unmount();
+    }
+  });
+
   it.each(PAGES)("%s ne parle plus d'une société en cours de constitution", (_nom, Page) => {
     const { container } = render(
       <MemoryRouter>

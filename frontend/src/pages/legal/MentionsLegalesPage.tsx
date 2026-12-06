@@ -39,7 +39,7 @@ export default function MentionsLegalesPage() {
             <>
               <strong className="text-slate-900">{SUBPROCESSORS.database.name}</strong> —{" "}
               {SUBPROCESSORS.database.address} — hébergement de la base de données et des fichiers
-              (photos, pièces d'identité, documents).
+              (photos, pièces d'identité, documents), dans la {SUBPROCESSORS.database.region}.
             </>,
           ]}
         />
