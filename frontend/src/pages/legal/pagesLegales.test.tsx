@@ -74,6 +74,22 @@ describe("Pages légales", () => {
     }
   });
 
+  it("indique l'immatriculation de la LLC : registre du Wyoming, date de dépôt et numéro de dépôt — sans que ce numéro soit pris pour un EIN", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MentionsLegalesPage />
+      </MemoryRouter>
+    );
+
+    const texte = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(texte).toContain(
+      "Immatriculation : Secrétaire d'État du Wyoming (Wyoming Secretary of State), dépôt du 21 septembre 2026, numéro de dépôt 2026-002086605"
+    );
+    // Le numéro de dépôt (NNNN-NNNNNNNNN) n'a pas la forme d'un EIN (NN-NNNNNNN), qui reste absent.
+    expect(texte).not.toMatch(/\b\d{2}-\d{7}\b/);
+    expect(texte).not.toContain("EIN");
+  });
+
   it("les CGU/CGV ne présentent pas PayDunya comme moyen de payer l'abonnement tant que le compte de l'éditeur n'est pas actif", () => {
     const { container } = render(
       <MemoryRouter>

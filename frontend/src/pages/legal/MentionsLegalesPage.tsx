@@ -16,6 +16,10 @@ export default function MentionsLegalesPage() {
             <>Nom : <strong className="text-slate-900">{COMPANY.fullName}</strong></>,
             <>Statut juridique : {COMPANY.legalStatus}</>,
             <>Représentant légal : {COMPANY.representative} (membre unique)</>,
+            <>
+              Immatriculation : {COMPANY.registry}, dépôt du {COMPANY.registrationDate}, numéro de dépôt{" "}
+              {COMPANY.filingId}
+            </>,
             <>Numéro SIRET : {COMPANY.siret}</>,
             <>Adresse : {COMPANY.address}</>,
             <>Email de contact : {COMPANY.contactEmail}</>,
