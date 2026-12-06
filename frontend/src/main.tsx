@@ -13,6 +13,7 @@ import './index.css'
 import { i18nPret } from './i18n'
 import App from './App.tsx'
 import { appliquerInterrupteurTraficInterne } from './utils/analytics'
+import { gererTitreStatique } from './utils/entetesStatiques'
 import { installerRechargementAutomatique } from './utils/rechargementApresDeploiement'
 
 // Le thème sombre n'existe plus : on oublie le réglage mémorisé par les anciennes versions.
@@ -27,6 +28,9 @@ appliquerInterrupteurTraficInterne()
 
 // Onglet resté ouvert pendant un déploiement : les fichiers qu'il réclame n'existent plus, on recharge (une fois).
 installerRechargementAutomatique()
+
+// Le <title> d'index.html ne doit pas rester à côté de celui de la page (deux langues pour une seule page).
+gererTitreStatique()
 
 // La langue mémorisée du visiteur (autre que le français) se charge avant le premier affichage.
 i18nPret.then(() => {

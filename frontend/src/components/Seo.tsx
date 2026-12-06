@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { synchroniserOpenGraph } from "../utils/entetesStatiques";
 import { SITE_URL } from "../utils/structuredData";
 
 interface SeoProps {
@@ -25,8 +28,16 @@ interface SeoProps {
  * document : un <title>/<meta>/<link> rendu n'importe où dans l'arbre est
  * remonté automatiquement dans <head>, et retiré au démontage — pas besoin de
  * react-helmet-async ni de useEffect manuel.
+ *
+ * Les balises Open Graph / Twitter, elles, sont écrites en français dans index.html et React ne les remplace pas : l'effet
+ * ci-dessous les aligne sur la page affichée (titre, description, langue), pour qu'une page anglaise n'annonce pas `fr_FR`.
+ * Le <title> statique d'index.html est retiré ailleurs (utils/entetesStatiques.ts, gererTitreStatique).
  */
 export default function Seo({ title, description, canonical, noindex, alternates }: SeoProps) {
+  const { i18n } = useTranslation();
+  const langue = (i18n.resolvedLanguage ?? i18n.language ?? "fr").slice(0, 2);
+  useEffect(() => synchroniserOpenGraph({ titre: title, description, langue }), [title, description, langue]);
+
   return (
     <>
       <title>{title}</title>

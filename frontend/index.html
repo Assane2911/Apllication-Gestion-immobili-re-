@@ -4,15 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ImmoPlatform Pro — Gestion locative et immobilière intelligente</title>
+    <title data-statique>ImmoPlatform Pro — Gestion locative et immobilière intelligente</title>
     <!--
       Pas de <meta name="description"> statique ici : le composant React
       Seo.tsx (priorité 2 du plan d'action SEO) en pose une par page une fois
       monté, et React ne réconcilie PAS un <meta> qu'il n'a pas lui-même rendu
-      — en ajouter un ici dupliquerait la balise plutôt que de la remplacer
-      (vérifié : React remplace bien un <title> statique existant, mais pas un
-      <meta> générique). Les balises Open Graph/Twitter ci-dessous n'ont pas ce
-      problème : Seo.tsx n'en rend aucune, donc rien ne les duplique.
+      — en ajouter un ici dupliquerait la balise plutôt que de la remplacer.
+      Il en va de même du <title> ci-dessus (mesuré dans un navigateur : React
+      en ajoute un second à côté, il ne remplace pas celui-ci) : l'attribut
+      data-statique le repère, et gererTitreStatique() (src/utils/
+      entetesStatiques.ts) le retire dès qu'une page pose le sien. Les balises
+      Open Graph/Twitter ci-dessous n'ont pas ce problème de doublon : Seo.tsx
+      n'en rend aucune, mais il aligne leur contenu (titre, description,
+      langue) sur la page affichée.
 
       Ces balises Open Graph/Twitter sont volontairement STATIQUES et
       génériques (le même contenu pour toutes les URL) : les robots qui les
