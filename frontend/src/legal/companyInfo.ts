@@ -38,6 +38,11 @@ export const COMPANY = {
   address: "30 N Gould St, Ste R, Sheridan, WY 82801, États-Unis",
   /** Email de contact pour les questions légales, contractuelles et RGPD. */
   contactEmail: "contact@immoplatformpro.com",
+  /**
+   * Téléphone de l'éditeur, exigé des éditeurs professionnels par l'article 6-III de la LCEN. C'est une seconde ligne, distincte de la
+   * ligne personnelle du représentant : un numéro publié sur un site est aspiré par des robots et ne se retire plus.
+   */
+  phone: "+221 76 548 92 93",
   /** Pays de l'éditeur : celui de son siège (la LLC est américaine ; elle n'a pas d'établissement en France). */
   country: "États-Unis",
   /**
@@ -54,6 +59,12 @@ export const SUBPROCESSORS = {
   hostingFrontendBackend: {
     name: "Vercel Inc.",
     address: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
+    /**
+     * Numéro de téléphone de l'hébergeur, que la LCEN (art. 6-III) demande de mentionner. Source : fiche officielle de Vercel Inc. au Data
+     * Privacy Framework (https://www.dataprivacyframework.gov/participant/6847, rubrique « Dispute Resolution »). Supabase ne publie pas de
+     * numéro : on n'en affiche donc pas pour lui plutôt que d'en inventer un.
+     */
+    phone: "+1 415 398 5463",
     role: "Hébergement du frontend et des fonctions serverless du backend (CDN et exécution du code applicatif).",
   },
   /**

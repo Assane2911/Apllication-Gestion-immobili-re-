@@ -90,6 +90,21 @@ describe("Pages légales", () => {
     expect(texte).not.toContain("EIN");
   });
 
+  it("publie le téléphone de l'éditeur et celui de Vercel (LCEN, art. 6-III), mais aucun numéro inventé pour Supabase", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MentionsLegalesPage />
+      </MemoryRouter>
+    );
+
+    const texte = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(texte).toContain("Téléphone : +221 76 548 92 93");
+    expect(texte).toContain("440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — téléphone : +1 415 398 5463");
+    // Supabase ne publie pas de numéro : sa ligne d'hébergement n'en porte pas.
+    const ligneSupabase = texte.slice(texte.indexOf("Supabase Pte. Ltd."), texte.indexOf("3. Propriété intellectuelle"));
+    expect(ligneSupabase).not.toMatch(/téléphone/i);
+  });
+
   it("les CGU/CGV ne présentent pas PayDunya comme moyen de payer l'abonnement tant que le compte de l'éditeur n'est pas actif", () => {
     const { container } = render(
       <MemoryRouter>
