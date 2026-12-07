@@ -16,6 +16,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  *    décimal, texte illisible), la concurrence des envois (jamais moins de 1) et le budget du cron en millisecondes ;
  *  - le démarrage refusé sans JWT_SECRET, avec le nom de la variable dans le message ;
  *  - le mode démo : ignoré sur un déploiement (NODE_ENV=production ou VERCEL), signalé quand il a été demandé.
+ *
+ * 144 variantes introduites une à une : 62 étaient attrapées par les tests existants (modeDemo, secretJwt, cleTotp, cron, PayDunya…) ;
+ * ce fichier tue 79 des 82 survivantes. Trois restent vivantes et sont ÉQUIVALENTES :
+ *  - la valeur par défaut « "" » remplacée par « "x" » dans `parseFloat(process.env.META_WHATSAPP_COST_UTILITY_USD ?? "")` : « x »
+ *    et « » donnent tous deux NaN, donc le tarif par défaut ;
+ *  - `process.env[name] ?? fallback` sans le repli : le seul appel, `required("JWT_SECRET")`, n'en passe pas ; le paramètre est mort
+ *    (un appel qui en passerait un est tué : voir « JWT: sans secret ») ;
+ *  - `|| 1` remplacé par `|| 0` dans la concurrence des envois : `Math.max(1, …)` ramène de toute façon le résultat à 1.
  */
 vi.mock("dotenv", () => ({ default: { config: vi.fn() } }));
 vi.mock("@sentry/node", () => ({ init: vi.fn(), setupExpressErrorHandler: vi.fn(), flush: vi.fn(), captureMessage: vi.fn() }));
@@ -106,7 +114,7 @@ describe("noms des variables", () => {
       META_WHATSAPP_COST_UTILITY_USD: "0.0123",
       CONTRACT_REMINDER_DAYS: "21",
       REMINDER_CRON: "30 6 * * 1",
-      RENT_DUE_SOON_DAYS: "4",
+      RENT_DUE_SOON_DAYS: "12",
       INSURANCE_REMINDER_DAYS: "45",
       DOCUMENT_REMINDER_DAYS: "50",
       CRON_SECRET: "cron-secret",
@@ -149,7 +157,7 @@ describe("noms des variables", () => {
         templateLanguage: "pt",
         coutMessageUtilityUsd: 0.0123,
       },
-      reminder: { daysBefore: 21, cron: "30 6 * * 1", rentDueSoonDays: 4, insuranceReminderDays: 45, documentReminderDays: 50 },
+      reminder: { daysBefore: 21, cron: "30 6 * * 1", rentDueSoonDays: 12, insuranceReminderDays: 45, documentReminderDays: 50 },
       cronSecret: "cron-secret",
       cronBudgetMs: 100_000,
       cronConcurrence: 7,
