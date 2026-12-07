@@ -18,10 +18,10 @@
     "db:check": "tsx src/scripts/checkDbSchema.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite": "^0.6.1",
     "@paralleldrive/cuid2": "^2.2.2",
     "@sentry/node": "^10.73.0",
-    "@supabase/supabase-js": "^2.112.4",
+    "@supabase/supabase-js": "^2.120.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -34,10 +34,10 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
     "node-cron": "^4.6.0",
-    "nodemailer": "^10.1.7",
+    "nodemailer": "^10.6.3",
     "otplib": "^13.5.0",
     "pdfkit": "^0.20.1",
-    "postgres": "^3.4.9",
+    "postgres": "^3.4.10",
     "qrcode": "^1.5.4",
     "zod": "^4.6.7"
   },
