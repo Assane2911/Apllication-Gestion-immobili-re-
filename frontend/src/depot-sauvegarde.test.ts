@@ -78,6 +78,23 @@ describe.skipIf(!dispo)("workflow de sauvegarde nocturne", () => {
     expect(source).not.toMatch(/sauvegardes\/\*\.dump\b/);
   });
 
+  it("copie aussi les fichiers déposés : chiffrés, vérifiés, puis déposés, et sautés avec un avertissement sans leurs secrets", () => {
+    const source = workflow();
+    const etapes = ["sauvegarder-fichiers.sh", "verifier-fichiers.sh", "name: sauvegarde-fichiers"].map((m) => source.indexOf(m));
+    expect(etapes.every((i) => i >= 0), "les trois étapes").toBe(true);
+    // Dans cet ordre, et APRÈS le dépôt de la copie de la base : un souci de fichiers ne fait jamais perdre la copie de la base.
+    expect(etapes).toEqual([...etapes].sort((a, b) => a - b));
+    expect(source.indexOf("name: sauvegarde-base")).toBeLessThan(source.indexOf("sauvegarder-fichiers.sh"));
+    // Seule la copie chiffrée est déposée, jamais les fichiers en clair (le dépôt est public).
+    expect(source).toMatch(/sauvegardes-fichiers\/\*\.tar\.gpg/);
+    expect(source).not.toMatch(/path:[^\n]*\n?\s*sauvegardes-fichiers\/(fichiers|contenu)/);
+    // Secrets absents : un avertissement visible, pas un échec de la copie de la base.
+    expect(source).toMatch(/::warning::[^\n]*NE?\s*sont PAS sauvegardés|::warning::[^\n]*PAS sauvegardés/);
+    expect(source).toMatch(/steps\.secrets_fichiers\.outputs\.fichiers == 'oui'/);
+    expect(source).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
+    expect(source).not.toMatch(/echo[^\n]*\$\{?SUPABASE_SERVICE_ROLE_KEY/);
+  });
+
   it("signale un échec par un ticket, sans en créer un nouveau chaque nuit tant que le premier est ouvert", () => {
     const source = workflow();
     expect(source).toMatch(/if:\s*failure\(\)/);
@@ -96,5 +113,10 @@ describe.skipIf(!dispo)("workflow de sauvegarde nocturne", () => {
     expect(d).toMatch(/verifier-sauvegarde\.sh/);
     // Ce que la copie ne couvre pas, dit franchement.
     expect(d).toMatch(/espaces de stockage|fichiers déposés/);
+    // La copie des fichiers : secrets, restauration, plafond, et le rappel que le dépôt public impose le chiffrement.
+    expect(d).toMatch(/SUPABASE_SERVICE_ROLE_KEY/);
+    expect(d).toMatch(/verifier-fichiers\.sh/);
+    expect(d).toMatch(/10 Mo/);
+    expect(d).toMatch(/dépôt est public/);
   });
 });
