@@ -354,6 +354,8 @@ Premier cas : `migrations/2026-11-26-supprimer-iban-bic.sql` (colonnes `iban` et
 
 Le plan gratuit de Supabase **ne fait aucune sauvegarde automatique** : après une fausse manipulation (un `DROP`, un `UPDATE` sans `WHERE`) ou une panne, il n'y aurait aucun moyen de revenir en arrière. Le workflow `.github/workflows/sauvegarde.yml` y supplée : chaque jour (programmé à 02 h 43 UTC, mais GitHub le lance en pratique entre 09 h et 11 h UTC : relevé du 14 au 21 novembre 2026, l'heure exacte varie avec la charge de GitHub), il copie la base (schéma `public`, celui de l'application), **chiffre** la copie, **prouve qu'elle se restaure** (dans un PostgreSQL jetable, avec le nombre de lignes de chaque table dans le résumé du run), puis la dépose comme artefact du run, conservé 30 jours. Un échec ouvre un ticket.
 
+Dans la foulée, le même workflow copie les **fichiers déposés** (espaces de stockage `public-uploads` et `private-uploads` : photos d'incident, justificatifs, pièces), les **chiffre avec la même phrase de passe**, les déchiffre à blanc pour comparer chaque fichier à son empreinte, et les dépose comme second artefact, `sauvegarde-fichiers`, conservé 30 jours. **Le dépôt est public** : les artefacts d'un dépôt public sont téléchargeables par tout utilisateur de GitHub, d'où ce chiffrement, indispensable pour les pièces privées. Cette copie est complète à chaque nuit ; au-dessus de **10 Mo** de fichiers, le script s'arrête et un ticket s'ouvre (voir « Ce que cette sauvegarde ne couvre pas »).
+
 > Le vrai filet est le plan **Pro** de Supabase (sauvegardes quotidiennes conservées 7 jours, retour à un instant donné en option). À prévoir dès le premier client payant ; cette sauvegarde reste utile en complément, car elle vit hors de Supabase.
 
 ### Mise en place (une seule fois)
@@ -363,6 +365,9 @@ Le plan gratuit de Supabase **ne fait aucune sauvegarde automatique** : après u
 2. **Deux secrets** dans GitHub → *Settings → Secrets and variables → Actions → New repository secret* :
    - `SUPABASE_DB_URL` : l'adresse de l'étape 1 ;
    - `BACKUP_PASSPHRASE` : une phrase de passe longue et aléatoire (`openssl rand -base64 32`). **Gardez-la aussi dans un gestionnaire de mots de passe, hors de GitHub** : GitHub ne la réaffiche jamais, et sans elle les copies sont illisibles.
+   Pour la copie des **fichiers**, deux secrets de plus (sans eux, cette partie est sautée avec un avertissement visible sur le run, la copie de la base n'en dépend pas) :
+   - `SUPABASE_URL` : l'adresse du projet, de la forme `https://<référence>.supabase.co` (Supabase → *Project Settings → API*) ;
+   - `SUPABASE_SERVICE_ROLE_KEY` : la clé `service_role` de la même page. **Elle ouvre tout le projet** : ne la collez que dans ce secret GitHub (masqué dans les journaux, jamais transmis aux pull requests venues d'un fork), jamais dans un fichier ni un message.
 3. **Premier essai.** *Actions → Sauvegarde de la base → Run workflow*. Le run doit être vert, avec l'artefact `sauvegarde-base` et, dans le résumé, la liste des tables et de leurs lignes.
 
 ### Restaurer (cas réel)
@@ -380,12 +385,25 @@ Le plan gratuit de Supabase **ne fait aucune sauvegarde automatique** : après u
 
 Pour simplement lire une copie : `gpg --decrypt immoplatform-….dump.gpg > base.dump`, puis `pg_restore --list base.dump`.
 
+### Restaurer les fichiers déposés
+
+1. Téléchargez l'artefact `sauvegarde-fichiers` du run voulu : un fichier `immoplatform-fichiers-AAAAMMJJ-HHMMSS.tar.gpg` et son `.sha256`.
+2. Depuis ce dépôt, avec `gpg` et `tar` installés :
+   ```bash
+   BACKUP_PASSPHRASE="…" \
+   backend/scripts/sauvegarde/verifier-fichiers.sh immoplatform-fichiers-AAAAMMJJ-HHMMSS.tar.gpg ./fichiers-restaures
+   ```
+   Le script contrôle l'empreinte, déchiffre, compare **chaque fichier à son empreinte** (aucun fichier en plus ni en moins), puis dépose les fichiers dans un dossier vide : `./fichiers-restaures/public-uploads/…` et `./fichiers-restaures/private-uploads/…`.
+3. Remettez-les dans les deux espaces de stockage du projet neuf (Supabase → *Storage*, glisser-déposer du dossier, ou la commande `supabase storage cp`), en gardant les mêmes chemins : l'application retrouve un fichier par son chemin.
+
+À la main, sans le script : `gpg --decrypt immoplatform-fichiers-….tar.gpg > fichiers.tar`, puis `tar -xf fichiers.tar`.
+
 ### Ce que cette sauvegarde ne couvre pas
 
-- **Les fichiers déposés** (photos d'incident, justificatifs, pièces : espaces de stockage `public-uploads` et `private-uploads`) ne sont pas dans une copie de base. Supabase ne les sauvegarde pas non plus sur le plan gratuit. Il n'y en a presque pas aujourd'hui ; c'est à traiter avant un usage réel.
+- **Les fichiers déposés** (photos d'incident, justificatifs, pièces : espaces de stockage `public-uploads` et `private-uploads`) ne sont pas dans la copie de la base : ils ont leur propre copie, décrite plus haut (artefact `sauvegarde-fichiers`). Elle recopie **tout, chaque nuit** : à ce jour (9 fichiers, environ 1 Mo), 30 jours de copies pèsent une trentaine de Mo. Le script **s'arrête au-dessus de 10 Mo** de fichiers (réglable par `FICHIERS_TAILLE_MAX_OCTETS`) et le workflow ouvre un ticket : il faut alors passer à une copie **incrémentale** (seulement les fichiers nouveaux) vers un stockage externe, ce qui règle aussi le point suivant. Le chiffrement n'est pas négociable tant que le dépôt est public.
 - **Jusqu'à 24 h de données** peuvent être perdues (une copie par jour), et **jusqu'à environ 32 h au pire** : GitHub lance le workflow avec plusieurs heures de retard sur 02 h 43 UTC, donc deux copies successives peuvent être espacées de plus de 24 h.
 - La copie est dans **le même compte GitHub** que le code : elle protège d'une erreur sur la base, pas de la perte du compte. Téléchargez-en une de temps en temps, ailleurs.
-- Le quota d'artefacts de GitHub est limité (500 Mo en plan gratuit) : à quelques Mo par copie, 30 jours tiennent largement ; à surveiller si la base grossit (sinon, réduire `retention-days`).
+- Le quota d'artefacts de GitHub est limité (500 Mo en plan gratuit) : à quelques Mo par copie, 30 jours tiennent largement ; à surveiller si la base grossit (sinon, réduire `retention-days`). Les copies de fichiers comptent dans le même quota.
 - Le workflow rejoue à chaque copie une restauration à blanc, mais un **essai complet dans un projet Supabase neuf**, une fois par trimestre, reste la seule preuve de bout en bout (adresse du backend comprise).
 
 ---

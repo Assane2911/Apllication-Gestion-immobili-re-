@@ -5,6 +5,10 @@ name: Sauvegarde de la base
 # `public`), chiffre la copie, PROUVE qu'elle se restaure (dans un PostgreSQL jetable, avec le compte des lignes de
 # chaque table) et ne la dépose qu'ensuite, comme artefact du run. Un échec ouvre un ticket.
 #
+# Les FICHIERS déposés (espaces de stockage public-uploads et private-uploads) sont copiés dans la foulée, chiffrés avec la
+# même phrase de passe (le dépôt est public : rien de privé ne sort en clair), puis vérifiés octet par octet. Cette copie
+# est complète à chaque nuit : au-dessus de 10 Mo de fichiers, le script s'arrête et un ticket s'ouvre (voir DEPLOYMENT.md).
+#
 # Il ne se déclenche volontairement NI sur les pull requests NI sur les push : il lit la vraie base, de nuit ou à la
 # main (onglet Actions → « Sauvegarde de la base » → Run workflow).
 #
@@ -102,6 +106,54 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      # Les fichiers déposés. Sans les deux secrets ci-dessous, cette partie est SAUTÉE avec un avertissement visible sur
+      # le run (la copie de la base, déjà déposée plus haut, n'en dépend pas).
+      - name: Contrôler les secrets de la copie des fichiers
+        id: secrets_fichiers
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::warning::Les fichiers déposés ne sont PAS sauvegardés : secrets manquants (SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY). Voir DEPLOYMENT.md, « Sauvegarde et restauration »."
+            echo "fichiers=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "fichiers=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sauvegarder les fichiers (copie chiffrée)
+        if: steps.secrets_fichiers.outputs.fichiers == 'oui'
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          mkdir -p sauvegardes-fichiers
+          backend/scripts/sauvegarde/sauvegarder-fichiers.sh sauvegardes-fichiers
+
+      # La preuve : la copie des fichiers doit se déchiffrer et chaque fichier correspondre à son empreinte. Sinon, le run
+      # échoue et la copie n'est pas déposée.
+      - name: Vérifier la copie des fichiers
+        if: steps.secrets_fichiers.outputs.fichiers == 'oui'
+        shell: bash
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          backend/scripts/sauvegarde/verifier-fichiers.sh sauvegardes-fichiers/*.tar.gpg | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Déposer la copie chiffrée des fichiers
+        if: steps.secrets_fichiers.outputs.fichiers == 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-fichiers
+          path: |
+            sauvegardes-fichiers/*.tar.gpg
+            sauvegardes-fichiers/*.sha256
+          retention-days: 30
+          if-no-files-found: error
+
       # Un seul ticket ouvert : tant qu'il l'est, les nuits suivantes y ajoutent un commentaire au lieu d'en ouvrir un
       # nouveau.
       - name: Ouvrir ou mettre à jour le ticket
@@ -117,7 +169,7 @@ jobs:
             echo
             echo "Exécution : $LIEN"
             echo
-            echo "Causes fréquentes : secret absent ou expiré (SUPABASE_DB_URL, BACKUP_PASSPHRASE), mot de passe de la base changé, projet Supabase en pause. Voir DEPLOYMENT.md, « Sauvegarde et restauration »."
+            echo "Causes fréquentes : secret absent ou expiré (SUPABASE_DB_URL, BACKUP_PASSPHRASE, SUPABASE_SERVICE_ROLE_KEY), mot de passe de la base changé, projet Supabase en pause, fichiers déposés au-dessus du plafond de 10 Mo (passer à une copie incrémentale). Voir DEPLOYMENT.md, « Sauvegarde et restauration »."
           } > corps.md
           numero=$(gh issue list --state open --search "\"$titre\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$numero" ]; then
