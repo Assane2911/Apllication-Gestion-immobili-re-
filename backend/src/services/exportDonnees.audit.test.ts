@@ -117,7 +117,7 @@ describe("baux : titulaire et colocataire, sans produit croisé ni bail étrange
     const export_ = await construireExportLocataire(t2.id);
 
     const bail = (export_?.contrats ?? []).find((c: { id: string }) => c.id === c1.id);
-    expect(bail.tenantSignatureUrl).toBeNull();
+    expect(bail?.tenantSignatureUrl).toBeNull();
   });
 });
 
@@ -192,7 +192,7 @@ describe("ce qui se rattache aux baux de la personne", () => {
 
     const export_ = await construireExportLocataire(t2.id);
 
-    const details = (export_?.journalActivite ?? []).map((j: { details: string }) => j.details).sort();
+    const details = (export_?.journalActivite ?? []).map((j: { details: string | null }) => j.details).sort();
     expect(details).toEqual(["bail partagé", "fiche de la personne"]);
   });
 
