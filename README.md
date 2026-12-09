@@ -168,7 +168,7 @@ Les écrans relus en boucle (menu, tableau de bord, agenda, cloche de notificati
 ├── .github/workflows/      # ci.yml (types, tests, construction), avis-securite.yml (hebdomadaire), sauvegarde.yml (nocturne)
 ├── .github/dependabot.yml  # mises à jour mineures et correctifs, chaque lundi (jamais de version majeure)
 ├── backend/
-│   ├── scripts/            # sauvegarde/ (sauvegarde chiffrée et restauration de la base), verifier-demarrage.js (démarrage réel pour la CI)
+│   ├── scripts/            # sauvegarde/ (sauvegarde chiffrée et restauration de la base), verifier-demarrage.js (démarrage réel pour la CI), verifier-parcours.js (parcours d'une agence, de l'inscription à la quittance, pour la CI)
 │   ├── vercel.json         # deux Cron Jobs (/api/cron/daily, /api/cron/rent-due-reminders), région d'exécution, ignoreCommand
 │   └── src/
 │       ├── config/         # variables d'environnement, client Supabase (stockage), mode démo des paiements, clés de chiffrement

@@ -134,6 +134,13 @@ jobs:
         working-directory: backend
         run: node scripts/verifier-demarrage.js
 
+      # Le parcours d'une agence de bout en bout, par de vraies requêtes HTTP sur ce même backend compilé : inscription,
+      # confirmation par e-mail, connexion, bien, locataire, bail, encaissement, quittance PDF, isolation entre agences.
+      # Base locale en mémoire, aucun e-mail réel. Si ce pas échoue, un client ne peut plus louer ni encaisser.
+      - name: Parcours complet d'une agence (inscription à la quittance)
+        working-directory: backend
+        run: node scripts/verifier-parcours.js
+
   frontend:
     name: Frontend — build et tests
     runs-on: ubuntu-latest

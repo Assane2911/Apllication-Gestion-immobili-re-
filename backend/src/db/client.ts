@@ -60,6 +60,12 @@ if (connectionString && !connectionString.includes("VOTRE_MOT_DE_PASSE")) {
     surRecyclage: (raison) => console.error(`[db] Connexion recréée : ${raison}.`),
   });
   dbInstance = drizzlePg(client, { schema });
+} else if (process.env.LOCAL_DB_MEMOIRE === "1") {
+  // Base locale en mémoire, vide à chaque démarrage et rien écrit sur le disque : pour les contrôles qui rejouent des
+  // parcours (scripts/verifier-parcours.js), qui ne doivent ni dépendre de l'état laissé par un lancement précédent ni
+  // salir la base de démonstration du développeur.
+  dbInstance = drizzlePglite(new PGlite(), { schema });
+  console.log("[db] Base de données PostgreSQL locale (PGlite) en mémoire initialisée.");
 } else {
   const dataDir = path.resolve(__dirname, "../../data/local-db");
   if (!fs.existsSync(dataDir)) {
