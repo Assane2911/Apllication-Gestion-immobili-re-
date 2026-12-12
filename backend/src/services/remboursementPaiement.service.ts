@@ -5,10 +5,11 @@ import { activityLogs, contracts, invoices, platformSubscriptions, properties, u
 import { ApiError } from "../utils/asyncHandler";
 import { escapeHtml } from "../utils/html";
 import { fetchAvecDelai } from "../utils/fetchAvecDelai";
+import { langueOuDefaut } from "../utils/langue";
 import { formaterMontant } from "../utils/montant";
 import { signalerASentry } from "../utils/signalerASentry";
 import { logActivity } from "./activity.service";
-import { sendEmail } from "./email.service";
+import { abonnementRembourseEmail, sendEmail } from "./email.service";
 import { cancelStripeSubscriptionNow, depuisPlusPetiteUnite } from "./payment.service";
 
 export type NatureEvenement = "REMBOURSEMENT" | "LITIGE";
@@ -222,6 +223,18 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
         stripeSubscriptionId: null,
       })
       .where(eq(users.id, compte.id));
+
+    // Le paiement remboursé n'est plus un paiement réglé : il sort de l'historique « réglé » et du total encaissé du compte (écran
+    // d'administration), et ne sert plus de base au calcul d'une période ou d'un crédit lors d'une réinscription. On retrouve la ligne
+    // par son montant et sa devise (la plus récente d'abord) : le débit Stripe ne porte pas notre référence.
+    const lignesReglees = await db
+      .select()
+      .from(platformSubscriptions)
+      .where(and(eq(platformSubscriptions.userId, compte.id), eq(platformSubscriptions.status, "PAID")));
+    const remboursee = lignesReglees
+      .filter((l) => l.currency.toUpperCase() === (devise || l.currency.toUpperCase()) && Math.abs(l.amount - montant) < 0.01)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+    if (remboursee) await db.update(platformSubscriptions).set({ status: "REFUNDED" }).where(eq(platformSubscriptions.id, remboursee.id));
   }
 
   await logActivity({
@@ -234,5 +247,19 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
       ? `Paiement d'abonnement remboursé en totalité (${formaterMontant(montant, devise)}) : abonnement résilié et accès arrêté. [${cle}]`
       : `Paiement d'abonnement remboursé en partie (${formaterMontant(montant, devise)}) : abonnement et accès inchangés. [${cle}]`,
   });
+
+  // Le gestionnaire est prévenu dans sa langue. Au mieux : le compte est déjà traité, un e-mail qui ne part pas ne doit pas faire rejouer
+  // l'événement (il resterait sans effet, le journal ci-dessus ayant déjà noté le remboursement).
+  try {
+    const { subject, html } = abonnementRembourseEmail({
+      montant: formaterMontant(montant, devise || "EUR", langueOuDefaut(compte.language)),
+      total,
+      frontendUrl: env.frontendUrl,
+      langue: langueOuDefaut(compte.language),
+    });
+    await sendEmail(compte.email, subject, html);
+  } catch (err) {
+    console.error(`[stripe] E-mail de remboursement d'abonnement non envoyé (${evenement.referenceStripe}) :`, err);
+  }
   return true;
 }
