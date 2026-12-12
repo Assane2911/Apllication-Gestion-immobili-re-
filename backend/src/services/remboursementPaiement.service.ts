@@ -9,7 +9,7 @@ import { formaterMontant } from "../utils/montant";
 import { signalerASentry } from "../utils/signalerASentry";
 import { logActivity } from "./activity.service";
 import { sendEmail } from "./email.service";
-import { depuisPlusPetiteUnite } from "./payment.service";
+import { cancelStripeSubscriptionNow, depuisPlusPetiteUnite } from "./payment.service";
 
 export type NatureEvenement = "REMBOURSEMENT" | "LITIGE";
 
@@ -55,9 +55,11 @@ export interface EvenementPaiement {
  * Prévient d'un remboursement ou d'un litige sur un paiement en ligne DÉJÀ encaissé. La facture reste « payée » avec
  * sa quittance alors que l'argent est reparti (ou va l'être) : sans cela, personne ne le savait.
  *
- * Rien n'est modifié — ni la facture, ni l'abonnement. C'est au gestionnaire de décider (annuler la quittance,
+ * Pour un LOYER, rien n'est modifié — ni la facture, ni l'abonnement. C'est au gestionnaire de décider (annuler la quittance,
  * réclamer le loyer, répondre à la banque) : il reçoit un email et une ligne au journal d'activité. Pour l'abonnement à
- * la plateforme, aucun gestionnaire à prévenir : l'événement remonte à Sentry. Un même événement rejoué ne prévient
+ * la plateforme, aucun gestionnaire à prévenir : l'événement remonte à Sentry. Un REMBOURSEMENT d'abonnement, lui, est traité par
+ * traiterRemboursementAbonnement (ci-dessous), qui résilie et coupe l'accès quand il est total ; ce chemin-ci ne sert plus à un
+ * remboursement que par le paiement (sans client Stripe) et aux litiges. Un même événement rejoué ne prévient
  * qu'une fois ; un remboursement supplémentaire (autre montant remboursé) prévient de nouveau.
  */
 export async function signalerRemboursementOuLitige(evenement: EvenementPaiement): Promise<void> {
@@ -148,4 +150,89 @@ export async function signalerRemboursementOuLitige(evenement: EvenementPaiement
   } catch (err) {
     console.error(`[stripe] Échec du signalement d'un ${natureTexte} (${evenement.referenceStripe}):`, err);
   }
+}
+
+export interface RemboursementAbonnement {
+  /** Le débit Stripe (`ch_…`) : sert à ne traiter qu'une fois le même remboursement, que Stripe rejoue au moindre doute. */
+  referenceStripe: string;
+  /** Le client Stripe du débit : seul lien fiable vers un compte, qui ne dépend ni de la session Checkout ni de la version de l'API. */
+  client: string;
+  /** Total remboursé jusqu'ici, en plus petite unité de la devise. */
+  montantRembourse: number;
+  /** Montant du débit, en plus petite unité de la devise (absent : on ne conclut pas à un remboursement total par le montant). */
+  montantDebit?: number;
+  /** Stripe dit lui-même que le débit est remboursé en totalité. */
+  rembourseTotalement?: boolean;
+  devise: string;
+}
+
+/**
+ * Remboursement d'un paiement d'ABONNEMENT à la plateforme (le compte est retrouvé par son client Stripe).
+ *
+ * Rembourser un paiement ne résilie pas l'abonnement chez Stripe : il se renouvelle et reprélève la carte à l'échéance suivante.
+ * Et l'accès à la plateforme reste ouvert jusqu'à la fin de la période, alors que l'argent est reparti. Avant ce traitement, seul
+ * Sentry en était informé (et, faute de lien avec la session Checkout, souvent pas même lui).
+ *
+ *  - Remboursement TOTAL : l'abonnement Stripe est résilié tout de suite (plus aucun prélèvement), l'accès prend fin et Sentry est
+ *    prévenu. La résiliation est faite AVANT de toucher au compte et lève si Stripe échoue : le webhook répond alors en erreur et
+ *    Stripe rejoue l'événement, plutôt que de laisser un abonnement vivant derrière un accès coupé.
+ *  - Remboursement PARTIEL (un geste commercial) : rien n'est coupé, Sentry est seulement prévenu.
+ *
+ * Un même remboursement rejoué n'agit qu'une fois (journal d'activité), pour ne pas couper l'accès d'un compte qui se serait
+ * réabonné entre-temps. Renvoie `false` quand ce client Stripe n'est celui d'aucun compte (autre produit du même compte Stripe,
+ * paiement d'un loyer) : l'appelant suit alors le chemin des loyers.
+ */
+export async function traiterRemboursementAbonnement(evenement: RemboursementAbonnement): Promise<boolean> {
+  const [compte] = await db.select().from(users).where(eq(users.stripeCustomerId, evenement.client));
+  if (!compte) return false;
+
+  const devise = evenement.devise.toUpperCase();
+  const montant = depuisPlusPetiteUnite(evenement.montantRembourse, devise);
+  const total =
+    evenement.rembourseTotalement === true ||
+    (typeof evenement.montantDebit === "number" && evenement.montantDebit > 0 && evenement.montantRembourse >= evenement.montantDebit);
+  const cle = `ABONNEMENT_REMBOURSE:${evenement.referenceStripe}:${evenement.montantRembourse}`;
+
+  const [dejaTraite] = await db
+    .select({ id: activityLogs.id })
+    .from(activityLogs)
+    .where(and(eq(activityLogs.managerId, compte.id), eq(activityLogs.action, "abonnement.rembourse"), like(activityLogs.details, `%[${cle}]%`)));
+  if (dejaTraite) return true;
+
+  await signalerASentry(
+    total
+      ? "Abonnement à la plateforme : paiement Stripe remboursé en totalité, abonnement résilié et accès coupé"
+      : "Abonnement à la plateforme : paiement Stripe remboursé en partie (rien n'a été coupé)",
+    {
+      level: total ? "warning" : "error",
+      tags: { source: "abonnement.remboursement_ou_litige", nature: "REMBOURSEMENT", total: String(total) },
+      extra: { reference: evenement.referenceStripe, montant, devise, compte: compte.id },
+    }
+  );
+
+  if (total) {
+    if (compte.stripeSubscriptionId) await cancelStripeSubscriptionNow(compte.stripeSubscriptionId);
+    const maintenant = new Date();
+    await db
+      .update(users)
+      .set({
+        subscriptionStatus: "EXPIRED",
+        // Jamais repoussée : une fin déjà passée reste celle d'origine.
+        subscriptionEndsAt: compte.subscriptionEndsAt && compte.subscriptionEndsAt < maintenant ? compte.subscriptionEndsAt : maintenant,
+        stripeSubscriptionId: null,
+      })
+      .where(eq(users.id, compte.id));
+  }
+
+  await logActivity({
+    managerId: compte.id,
+    action: "abonnement.rembourse",
+    entityType: "subscription",
+    entityId: compte.id,
+    entityLabel: "Abonnement à la plateforme",
+    details: total
+      ? `Paiement d'abonnement remboursé en totalité (${formaterMontant(montant, devise)}) : abonnement résilié et accès arrêté. [${cle}]`
+      : `Paiement d'abonnement remboursé en partie (${formaterMontant(montant, devise)}) : abonnement et accès inchangés. [${cle}]`,
+  });
+  return true;
 }
