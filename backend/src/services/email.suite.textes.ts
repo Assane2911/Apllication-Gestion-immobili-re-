@@ -115,6 +115,11 @@ export interface TextesSuite {
     bouton: string;
   };
   /**
+   * Litige sur un paiement d'abonnement, au gestionnaire qui l'a contesté auprès de sa banque : accès suspendu, et comment le rétablir.
+   * `montant` est déjà mis en forme dans sa langue.
+   */
+  abonnementLitige: { sujet: string; titre: string; intro: (montant: string) => string; suite: string; bouton: string };
+  /**
    * Fin de l'essai gratuit ou de l'abonnement, au gestionnaire : prévenu quelques jours avant (« bientôt »), puis le jour où l'accès
    * s'arrête (« terminé »). `date` est déjà mise en forme dans sa langue, `delai` est « demain » / « dans 3 jours ».
    */
@@ -240,6 +245,13 @@ const fr: TextesSuite = {
       intro: (montant) => `Un remboursement de <strong>${montant}</strong> a été effectué sur votre paiement d'abonnement à ImmoPlatform Pro.`,
       suite: "Votre abonnement et votre accès sont inchangés. Si ce remboursement ne correspond pas à ce que vous attendiez, répondez à cet e-mail.",
     },
+    bouton: "Voir mon abonnement →",
+  },
+  abonnementLitige: {
+    sujet: "Votre paiement d'abonnement est contesté : accès suspendu",
+    titre: "Votre accès est suspendu",
+    intro: (montant) => `Le paiement de votre abonnement à ImmoPlatform Pro (<strong>${montant}</strong>) a été <strong>contesté auprès de votre banque</strong>. Aucun nouveau prélèvement n'aura lieu.`,
+    suite: "Par précaution, l'accès à la gestion est suspendu. Rien n'est perdu : vos biens, locataires et documents sont conservés. Si cette contestation est une erreur, retirez-la auprès de votre banque ou répondez à cet e-mail : nous rétablirons votre accès. Vous pouvez aussi choisir une formule pour reprendre tout de suite.",
     bouton: "Voir mon abonnement →",
   },
   finAcces: {
@@ -390,6 +402,13 @@ const en: TextesSuite = {
     },
     bouton: "View my subscription →",
   },
+  abonnementLitige: {
+    sujet: "Your subscription payment is disputed: access suspended",
+    titre: "Your access is suspended",
+    intro: (montant) => `Your ImmoPlatform Pro subscription payment (<strong>${montant}</strong>) was <strong>disputed with your bank</strong>. No further charge will be made.`,
+    suite: "As a precaution, access to management is suspended. Nothing is lost: your properties, tenants and documents are kept. If this dispute is a mistake, withdraw it with your bank or reply to this email and we will restore your access. You can also choose a plan to resume right away.",
+    bouton: "View my subscription →",
+  },
   finAcces: {
     essaiBientot: {
       sujet: (j) => `Your free trial ends ${j <= 1 ? "tomorrow" : `in ${j} days`}`,
@@ -538,6 +557,13 @@ const es: TextesSuite = {
     },
     bouton: "Ver mi suscripción →",
   },
+  abonnementLitige: {
+    sujet: "El pago de tu suscripción está disputado: acceso suspendido",
+    titre: "Tu acceso está suspendido",
+    intro: (montant) => `El pago de tu suscripción a ImmoPlatform Pro (<strong>${montant}</strong>) ha sido <strong>disputado ante tu banco</strong>. No se realizará ningún cargo más.`,
+    suite: "Por precaución, el acceso a la gestión está suspendido. No se pierde nada: tus inmuebles, inquilinos y documentos se conservan. Si esta disputa es un error, retírala ante tu banco o responde a este correo y restableceremos tu acceso. También puedes elegir un plan para retomar de inmediato.",
+    bouton: "Ver mi suscripción →",
+  },
   finAcces: {
     essaiBientot: {
       sujet: (j) => `Tu prueba gratuita termina ${j <= 1 ? "mañana" : `dentro de ${j} días`}`,
@@ -684,6 +710,13 @@ const pt: TextesSuite = {
       intro: (montant) => `Foi feito um reembolso de <strong>${montant}</strong> sobre o pagamento da sua assinatura do ImmoPlatform Pro.`,
       suite: "A sua assinatura e o seu acesso não mudam. Se este reembolso não é o que esperava, responda a este e-mail.",
     },
+    bouton: "Ver a minha assinatura →",
+  },
+  abonnementLitige: {
+    sujet: "O pagamento da sua assinatura foi contestado: acesso suspenso",
+    titre: "O seu acesso está suspenso",
+    intro: (montant) => `O pagamento da sua assinatura do ImmoPlatform Pro (<strong>${montant}</strong>) foi <strong>contestado junto do seu banco</strong>. Não será feita mais nenhuma cobrança.`,
+    suite: "Por precaução, o acesso à gestão está suspenso. Nada se perde: os seus imóveis, inquilinos e documentos são conservados. Se esta contestação for um engano, retire-a junto do seu banco ou responda a este e-mail e restabeleceremos o seu acesso. Pode também escolher um plano para retomar de imediato.",
     bouton: "Ver a minha assinatura →",
   },
   finAcces: {

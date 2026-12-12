@@ -9,6 +9,7 @@ import { createManager } from "../test/authHelpers";
 import { testDb } from "../test/setupTestDb";
 import * as sentry from "../utils/signalerASentry";
 import * as emailService from "./email.service";
+import { TEXTES_SUITE } from "./email.suite.textes";
 import { signalerRemboursementOuLitige, type EvenementPaiement } from "./remboursementPaiement.service";
 
 /**
@@ -285,6 +286,17 @@ describe("litige sur un abonnement payé en paiement unique", () => {
     expect(lignes[0].details).toContain("réponse avant le 5 janvier 2027");
   });
 
+  it("prévient le gestionnaire par e-mail que son accès est suspendu", async () => {
+    const manager = await abonneUnique();
+    await ligne(manager.id);
+
+    await signalerRemboursementOuLitige(litige());
+
+    expect(courriel).toHaveBeenCalledTimes(1);
+    expect(courriel.mock.calls[0][0]).toBe(manager.email);
+    expect(courriel.mock.calls[0][1]).toBe(TEXTES_SUITE.fr.abonnementLitige.sujet);
+  });
+
   it("un litige rejoué n'agit qu'une fois", async () => {
     const manager = await abonneUnique();
     await ligne(manager.id);
@@ -305,6 +317,7 @@ describe("litige sur un abonnement payé en paiement unique", () => {
 
     expect((await compteDe(manager.id)).subscriptionStatus).toBe("ACTIVE");
     expect((await ligneDe(ancien.id)).status).toBe("DISPUTED");
+    expect(courriel).not.toHaveBeenCalled(); // rien n'a changé pour lui : pas d'e-mail de suspension
   });
 });
 
