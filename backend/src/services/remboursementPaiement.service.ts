@@ -9,7 +9,7 @@ import { langueOuDefaut } from "../utils/langue";
 import { formaterMontant } from "../utils/montant";
 import { signalerASentry } from "../utils/signalerASentry";
 import { logActivity } from "./activity.service";
-import { abonnementRembourseEmail, sendEmail } from "./email.service";
+import { abonnementLitigeEmail, abonnementRembourseEmail, sendEmail } from "./email.service";
 import { cancelStripeSubscriptionNow, depuisPlusPetiteUnite } from "./payment.service";
 
 export type NatureEvenement = "REMBOURSEMENT" | "LITIGE";
@@ -430,4 +430,15 @@ async function appliquerLitigeAbonnement(compte: typeof users.$inferSelect, liti
     entityLabel: "Abonnement à la plateforme",
     details: `Paiement d'abonnement contesté auprès de la banque (${formaterMontant(montant, devise)}${litige.motif ? `, motif : ${litige.motif}` : ""}${date ? `, réponse avant le ${date}` : ""}) : ${consequence}. [${cle}]`,
   });
+  // Le gestionnaire qui a contesté le prélèvement doit savoir pourquoi son accès est suspendu et comment le rétablir. Pas d'e-mail quand
+  // l'accès est conservé (rien n'a changé pour lui). Au mieux : le compte est déjà traité, un e-mail qui ne part pas ne doit pas faire
+  // rejouer l'événement. La date limite de réponse à Stripe, elle, va à Sentry (alerte par e-mail à l'exploitant) : pas au gestionnaire.
+  if (accesConserve) return;
+  try {
+    const langue = langueOuDefaut(compte.language);
+    const { subject, html } = abonnementLitigeEmail({ montant: formaterMontant(montant, devise || "EUR", langue), frontendUrl: env.frontendUrl, langue });
+    await sendEmail(compte.email, subject, html);
+  } catch (err) {
+    console.error(`[stripe] E-mail de litige d'abonnement non envoyé (${litige.referenceStripe}) :`, err);
+  }
 }

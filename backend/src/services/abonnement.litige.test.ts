@@ -8,6 +8,8 @@ import { activityLogs, platformSubscriptions, users } from "../db/schema";
 import { createManager } from "../test/authHelpers";
 import { testDb } from "../test/setupTestDb";
 import * as sentry from "../utils/signalerASentry";
+import * as emailService from "./email.service";
+import { TEXTES_SUITE } from "./email.suite.textes";
 import * as remboursement from "./remboursementPaiement.service";
 import { traiterLitigeAbonnement, type LitigeAbonnement } from "./remboursementPaiement.service";
 
@@ -20,6 +22,7 @@ import { traiterLitigeAbonnement, type LitigeAbonnement } from "./remboursementP
 let cleAvant: string;
 let sentryEnvoi: ReturnType<typeof vi.spyOn>;
 let appels: Array<{ url: string; methode: string }>;
+let courriel: ReturnType<typeof vi.spyOn>;
 let clientDuDebit: string | null;
 
 const reponse = (ok: boolean, corps: unknown = {}, status = ok ? 200 : 500) => ({ ok, status, json: async () => corps });
@@ -40,6 +43,7 @@ beforeEach(() => {
   cleAvant = env.payments.stripeSecretKey;
   env.payments.stripeSecretKey = "sk_test_cle_de_test";
   sentryEnvoi = vi.spyOn(sentry, "signalerASentry").mockResolvedValue(undefined);
+  courriel = vi.spyOn(emailService, "sendEmail").mockResolvedValue({ simulated: false } as never);
   appels = [];
   clientDuDebit = "cus_1";
   stubStripe();
@@ -241,6 +245,57 @@ describe("litige : ce qui n'est pas un abonnement, et les pannes", () => {
 
     expect((await compteDe(manager.id)).subscriptionStatus).toBe("EXPIRED");
     expect((await compteDe(voisin.id)).subscriptionStatus).toBe("EXPIRED");
+  });
+});
+
+describe("e-mail au gestionnaire qui a contesté son paiement", () => {
+  it("lui explique que son accès est suspendu, dans sa langue, à son adresse", async () => {
+    const manager = await abonne({ language: "en" });
+    await ligne(manager.id);
+
+    await traiterLitigeAbonnement(litige());
+
+    expect(courriel).toHaveBeenCalledTimes(1);
+    expect(courriel.mock.calls[0][0]).toBe(manager.email);
+    expect(courriel.mock.calls[0][1]).toBe(TEXTES_SUITE.en.abonnementLitige.sujet);
+    expect(String(courriel.mock.calls[0][2])).toContain("29");
+  });
+
+  it("par défaut, en français", async () => {
+    const manager = await abonne();
+    await ligne(manager.id);
+
+    await traiterLitigeAbonnement(litige());
+
+    expect(courriel.mock.calls[0][1]).toBe(TEXTES_SUITE.fr.abonnementLitige.sujet);
+  });
+
+  it("un litige rejoué n'envoie pas un second e-mail", async () => {
+    const manager = await abonne();
+    await ligne(manager.id);
+    await traiterLitigeAbonnement(litige());
+
+    await traiterLitigeAbonnement(litige());
+
+    expect(courriel).toHaveBeenCalledTimes(1);
+  });
+
+  it("un e-mail qui ne part pas ne fait pas échouer le traitement : l'accès est déjà coupé", async () => {
+    const manager = await abonne();
+    await ligne(manager.id);
+    courriel.mockRejectedValue(new Error("SMTP indisponible"));
+
+    await expect(traiterLitigeAbonnement(litige())).resolves.toBe(true);
+
+    expect((await compteDe(manager.id)).subscriptionStatus).toBe("EXPIRED");
+  });
+
+  it("un débit qui n'est celui d'aucun compte (loyer) n'envoie rien d'abonnement", async () => {
+    clientDuDebit = null;
+
+    expect(await traiterLitigeAbonnement(litige())).toBe(false);
+
+    expect(courriel).not.toHaveBeenCalled();
   });
 });
 
