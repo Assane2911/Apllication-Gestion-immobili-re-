@@ -293,6 +293,7 @@ const zone: ZoneBase = {
       STRIPE_UNREACHABLE_NOTHING_DELETED: "Não foi possível contactar o Stripe neste momento. Nada foi eliminado: tente novamente mais tarde.",
       STRIPE_REFUSED_CANCEL_SUBSCRIPTION: "O Stripe recusou o cancelamento da subscrição. Nada foi eliminado: tente novamente mais tarde.",
       STRIPE_PAYMENT_LOOKUP_FAILED: "O Stripe recusou-se a encontrar a sessão do pagamento {{paymentIntent}} (HTTP {{status}}).",
+      STRIPE_CHARGE_LOOKUP_FAILED: "O Stripe recusou-se a encontrar a cobrança {{debit}} (HTTP {{status}}).",
       PAYDUNYA_UNREACHABLE: "Não foi possível contactar o PayDunya neste momento. Tente novamente mais tarde.",
       PAYDUNYA_BAD_RESPONSE: "Resposta inesperada do PayDunya. Tente novamente mais tarde.",
       PAYDUNYA_INIT_FAILED: "Falha ao iniciar o pagamento PayDunya.",
