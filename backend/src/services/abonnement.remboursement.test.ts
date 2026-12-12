@@ -4,8 +4,10 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../app";
 import { env } from "../config/env";
-import { activityLogs, users } from "../db/schema";
+import { activityLogs, platformSubscriptions, users } from "../db/schema";
 import { createManager } from "../test/authHelpers";
+import { formaterMontant } from "../utils/montant";
+import * as emailService from "./email.service";
 import { testDb } from "../test/setupTestDb";
 import * as sentry from "../utils/signalerASentry";
 import { traiterRemboursementAbonnement, type RemboursementAbonnement } from "./remboursementPaiement.service";
@@ -19,6 +21,7 @@ import { traiterRemboursementAbonnement, type RemboursementAbonnement } from "./
 let cleAvant: string;
 let sentryEnvoi: ReturnType<typeof vi.spyOn>;
 let appelsStripe: Array<{ url: string; methode: string; autorisation: string }>;
+let courriel: ReturnType<typeof vi.spyOn>;
 
 const reponseStripe = (ok: boolean, corps: unknown = {}, status = ok ? 200 : 500) => ({ ok, status, json: async () => corps });
 
@@ -26,6 +29,7 @@ beforeEach(() => {
   cleAvant = env.payments.stripeSecretKey;
   env.payments.stripeSecretKey = "sk_test_cle_de_test";
   sentryEnvoi = vi.spyOn(sentry, "signalerASentry").mockResolvedValue(undefined);
+  courriel = vi.spyOn(emailService, "sendEmail").mockResolvedValue({ simulated: false } as never);
   appelsStripe = [];
   vi.stubGlobal(
     "fetch",
@@ -55,6 +59,13 @@ async function abonne(extra: Partial<typeof users.$inferInsert> = {}) {
 }
 const compteDe = async (id: string) => (await testDb.select().from(users).where(eq(users.id, id)))[0];
 const journal = (managerId: string) => testDb.select().from(activityLogs).where(eq(activityLogs.managerId, managerId));
+const ligne = (userId: string, extra: Partial<typeof platformSubscriptions.$inferInsert> = {}) =>
+  testDb
+    .insert(platformSubscriptions)
+    .values({ userId, plan: "PRO", amount: 29, currency: "EUR", status: "PAID", paymentMethod: "STRIPE", startDate: new Date(2026, 10, 1), endDate: new Date(2026, 11, 1), ...extra })
+    .returning()
+    .then((r: Array<typeof platformSubscriptions.$inferSelect>) => r[0]);
+const ligneDe = async (id: string) => (await testDb.select().from(platformSubscriptions).where(eq(platformSubscriptions.id, id)))[0];
 const remboursement = (extra: Partial<RemboursementAbonnement> = {}): RemboursementAbonnement => ({
   referenceStripe: "ch_1",
   client: "cus_1",
@@ -272,5 +283,130 @@ describe("par le webhook Stripe (charge.refunded)", () => {
     expect(res.status).toBe(200);
     expect(appelsStripe.some((a) => a.url.includes("/v1/checkout/sessions?payment_intent=pi_10"))).toBe(true);
     expect(appelsStripe.some((a) => a.methode === "DELETE")).toBe(false);
+  });
+});
+
+describe("le paiement remboursé sort de l'historique « réglé »", () => {
+  it("un remboursement total passe à « remboursé » la ligne la plus récente de ce montant et de cette devise, et elle seule", async () => {
+    const manager = await abonne();
+    const ancienne = await ligne(manager.id, { createdAt: new Date(2026, 9, 1) });
+    const recente = await ligne(manager.id, { createdAt: new Date(2026, 10, 1) });
+    const autreMontant = await ligne(manager.id, { amount: 49, createdAt: new Date(2026, 10, 15) });
+    const autreDevise = await ligne(manager.id, { currency: "XOF", createdAt: new Date(2026, 10, 20) });
+
+    await traiterRemboursementAbonnement(remboursement({ montantRembourse: 2900, montantDebit: 2900, devise: "eur" }));
+
+    expect((await ligneDe(recente.id)).status).toBe("REFUNDED");
+    expect((await ligneDe(ancienne.id)).status).toBe("PAID");
+    expect((await ligneDe(autreMontant.id)).status).toBe("PAID");
+    expect((await ligneDe(autreDevise.id)).status).toBe("PAID");
+  });
+
+  it("la ligne d'un AUTRE compte n'est jamais touchée", async () => {
+    const manager = await abonne();
+    const voisin = await createManager();
+    const sienne = await ligne(manager.id);
+    const voisine = await ligne(voisin.id);
+
+    await traiterRemboursementAbonnement(remboursement());
+
+    expect((await ligneDe(sienne.id)).status).toBe("REFUNDED");
+    expect((await ligneDe(voisine.id)).status).toBe("PAID");
+  });
+
+  it("un remboursement partiel ne change aucune ligne", async () => {
+    const manager = await abonne();
+    const paiement = await ligne(manager.id);
+
+    await traiterRemboursementAbonnement(remboursement({ montantRembourse: 1000, montantDebit: 2900 }));
+
+    expect((await ligneDe(paiement.id)).status).toBe("PAID");
+  });
+
+  it("sans ligne de ce montant, rien n'est modifié et le remboursement est quand même traité", async () => {
+    const manager = await abonne();
+    const paiement = await ligne(manager.id, { amount: 49 });
+
+    await traiterRemboursementAbonnement(remboursement({ montantRembourse: 2900, montantDebit: 2900 }));
+
+    expect((await ligneDe(paiement.id)).status).toBe("PAID");
+    expect((await compteDe(manager.id)).subscriptionStatus).toBe("EXPIRED");
+  });
+
+  it("une ligne déjà remboursée n'est pas remboursée une seconde fois (autre débit de même montant)", async () => {
+    const manager = await abonne();
+    const premiere = await ligne(manager.id, { createdAt: new Date(2026, 9, 1) });
+    const seconde = await ligne(manager.id, { createdAt: new Date(2026, 10, 1) });
+    await traiterRemboursementAbonnement(remboursement({ referenceStripe: "ch_a" }));
+    await testDb.update(users).set({ subscriptionStatus: "ACTIVE", stripeSubscriptionId: "sub_2" }).where(eq(users.id, manager.id));
+
+    await traiterRemboursementAbonnement(remboursement({ referenceStripe: "ch_b" }));
+
+    expect((await ligneDe(seconde.id)).status).toBe("REFUNDED");
+    expect((await ligneDe(premiere.id)).status).toBe("REFUNDED");
+  });
+});
+
+describe("e-mail au gestionnaire", () => {
+  it("un remboursement total lui écrit, dans sa langue, que l'abonnement est arrêté, avec le montant remboursé", async () => {
+    const manager = await abonne({ language: "en" });
+
+    await traiterRemboursementAbonnement(remboursement({ montantRembourse: 2900, devise: "eur" }));
+
+    expect(courriel).toHaveBeenCalledTimes(1);
+    const [destinataire, sujet, html] = courriel.mock.calls[0] as [string, string, string];
+    expect(destinataire).toBe(manager.email);
+    expect(sujet).toBe("Your subscription payment was refunded: subscription stopped");
+    expect(html).toContain("fully refunded");
+    expect(html).toContain(`<strong>${formaterMontant(29, "EUR", "en")}</strong>`);
+    expect(html).toContain("no further charge");
+  });
+
+  it("un remboursement partiel lui écrit que rien n'est coupé", async () => {
+    const manager = await abonne({ language: "fr" });
+
+    await traiterRemboursementAbonnement(remboursement({ montantRembourse: 1000, montantDebit: 2900 }));
+
+    const [destinataire, sujet, html] = courriel.mock.calls[0] as [string, string, string];
+    expect(destinataire).toBe(manager.email);
+    expect(sujet).toBe("Un remboursement partiel de votre abonnement a été effectué");
+    expect(html).toContain("inchangés");
+  });
+
+  it("sans langue connue, le message est en français", async () => {
+    await abonne({ language: null });
+
+    await traiterRemboursementAbonnement(remboursement());
+
+    expect((courriel.mock.calls[0] as [string, string, string])[1]).toBe("Votre paiement d'abonnement a été remboursé : abonnement arrêté");
+  });
+
+  it("un e-mail qui ne part pas ne fait pas échouer le traitement : l'accès est coupé et le journal écrit", async () => {
+    const manager = await abonne();
+    courriel.mockRejectedValue(new Error("SMTP indisponible"));
+
+    await expect(traiterRemboursementAbonnement(remboursement())).resolves.toBe(true);
+
+    expect((await compteDe(manager.id)).subscriptionStatus).toBe("EXPIRED");
+    expect(await journal(manager.id)).toHaveLength(1);
+  });
+
+  it("le rejeu d'un remboursement déjà traité n'écrit pas une seconde fois", async () => {
+    await abonne();
+    await traiterRemboursementAbonnement(remboursement());
+    courriel.mockClear();
+
+    await traiterRemboursementAbonnement(remboursement());
+
+    expect(courriel).not.toHaveBeenCalled();
+  });
+
+  it("si Stripe refuse la résiliation, aucun e-mail ne part", async () => {
+    await abonne();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reponseStripe(false, { error: { code: "api_error" } }, 500)));
+
+    await expect(traiterRemboursementAbonnement(remboursement())).rejects.toBeTruthy();
+
+    expect(courriel).not.toHaveBeenCalled();
   });
 });

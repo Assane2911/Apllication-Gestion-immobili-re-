@@ -106,6 +106,15 @@ export interface TextesSuite {
     suite: string;
     bouton: string;
   };  /**
+   * Remboursement d'un paiement d'abonnement, au gestionnaire : « total » (abonnement résilié, accès arrêté) ou « partiel » (rien
+   * n'est coupé). `montant` est déjà mis en forme dans sa langue.
+   */
+  abonnementRembourse: {
+    total: { sujet: string; titre: string; intro: (montant: string) => string; suite: string };
+    partiel: { sujet: string; titre: string; intro: (montant: string) => string; suite: string };
+    bouton: string;
+  };
+  /**
    * Fin de l'essai gratuit ou de l'abonnement, au gestionnaire : prévenu quelques jours avant (« bientôt »), puis le jour où l'accès
    * s'arrête (« terminé »). `date` est déjà mise en forme dans sa langue, `delai` est « demain » / « dans 3 jours ».
    */
@@ -217,6 +226,21 @@ const fr: TextesSuite = {
     nouvelleEcheance: "Nouvelle échéance",
     suite: "Continuez à partager votre code de parrainage pour prolonger votre accès à chaque nouveau filleul confirmé.",
     bouton: "Voir mon programme de parrainage →",
+  },
+  abonnementRembourse: {
+    total: {
+      sujet: "Votre paiement d'abonnement a été remboursé : abonnement arrêté",
+      titre: "Votre abonnement est arrêté",
+      intro: (montant) => `Votre paiement d'abonnement à ImmoPlatform Pro a été <strong>remboursé en totalité</strong> (<strong>${montant}</strong>). Votre abonnement par carte est résilié : <strong>plus aucun prélèvement</strong> n'aura lieu.`,
+      suite: "L'accès à la gestion est suspendu. Rien n'est perdu : vos biens, locataires et documents sont conservés. Choisissez une formule quand vous le souhaitez et vous retrouvez tout immédiatement.",
+    },
+    partiel: {
+      sujet: "Un remboursement partiel de votre abonnement a été effectué",
+      titre: "Remboursement partiel de votre abonnement",
+      intro: (montant) => `Un remboursement de <strong>${montant}</strong> a été effectué sur votre paiement d'abonnement à ImmoPlatform Pro.`,
+      suite: "Votre abonnement et votre accès sont inchangés. Si ce remboursement ne correspond pas à ce que vous attendiez, répondez à cet e-mail.",
+    },
+    bouton: "Voir mon abonnement →",
   },
   finAcces: {
     essaiBientot: {
@@ -351,6 +375,21 @@ const en: TextesSuite = {
     suite: "Keep sharing your referral code to extend your access with every new confirmed referral.",
     bouton: "View my referral program →",
   },
+  abonnementRembourse: {
+    total: {
+      sujet: "Your subscription payment was refunded: subscription stopped",
+      titre: "Your subscription is stopped",
+      intro: (montant) => `Your ImmoPlatform Pro subscription payment was <strong>fully refunded</strong> (<strong>${montant}</strong>). Your card subscription is cancelled: <strong>no further charge</strong> will be made.`,
+      suite: "Access to management is suspended. Nothing is lost: your properties, tenants and documents are kept. Choose a plan whenever you like and everything is back right away.",
+    },
+    partiel: {
+      sujet: "A partial refund of your subscription was made",
+      titre: "Partial refund of your subscription",
+      intro: (montant) => `A refund of <strong>${montant}</strong> was made on your ImmoPlatform Pro subscription payment.`,
+      suite: "Your subscription and access are unchanged. If this refund is not what you expected, reply to this email.",
+    },
+    bouton: "View my subscription →",
+  },
   finAcces: {
     essaiBientot: {
       sujet: (j) => `Your free trial ends ${j <= 1 ? "tomorrow" : `in ${j} days`}`,
@@ -484,6 +523,21 @@ const es: TextesSuite = {
     suite: "Sigue compartiendo tu código de recomendación para prolongar tu acceso con cada nuevo referido confirmado.",
     bouton: "Ver mi programa de recomendación →",
   },
+  abonnementRembourse: {
+    total: {
+      sujet: "El pago de tu suscripción ha sido reembolsado: suscripción detenida",
+      titre: "Tu suscripción está detenida",
+      intro: (montant) => `El pago de tu suscripción a ImmoPlatform Pro ha sido <strong>reembolsado por completo</strong> (<strong>${montant}</strong>). Tu suscripción con tarjeta está cancelada: <strong>no se realizará ningún cargo más</strong>.`,
+      suite: "El acceso a la gestión está suspendido. No se pierde nada: tus inmuebles, inquilinos y documentos se conservan. Elige un plan cuando quieras y lo recuperas todo de inmediato.",
+    },
+    partiel: {
+      sujet: "Se ha realizado un reembolso parcial de tu suscripción",
+      titre: "Reembolso parcial de tu suscripción",
+      intro: (montant) => `Se ha realizado un reembolso de <strong>${montant}</strong> sobre el pago de tu suscripción a ImmoPlatform Pro.`,
+      suite: "Tu suscripción y tu acceso no cambian. Si este reembolso no es lo que esperabas, responde a este correo.",
+    },
+    bouton: "Ver mi suscripción →",
+  },
   finAcces: {
     essaiBientot: {
       sujet: (j) => `Tu prueba gratuita termina ${j <= 1 ? "mañana" : `dentro de ${j} días`}`,
@@ -616,6 +670,21 @@ const pt: TextesSuite = {
     nouvelleEcheance: "Nova data de vencimento",
     suite: "Continue a partilhar o seu código de indicação para prolongar o seu acesso a cada nova indicação confirmada.",
     bouton: "Ver o meu programa de indicação →",
+  },
+  abonnementRembourse: {
+    total: {
+      sujet: "O pagamento da sua assinatura foi reembolsado: assinatura interrompida",
+      titre: "A sua assinatura está interrompida",
+      intro: (montant) => `O pagamento da sua assinatura do ImmoPlatform Pro foi <strong>totalmente reembolsado</strong> (<strong>${montant}</strong>). A sua assinatura por cartão está cancelada: <strong>não será feita mais nenhuma cobrança</strong>.`,
+      suite: "O acesso à gestão está suspenso. Nada se perde: os seus imóveis, inquilinos e documentos são conservados. Escolha um plano quando quiser e recupera tudo de imediato.",
+    },
+    partiel: {
+      sujet: "Foi feito um reembolso parcial da sua assinatura",
+      titre: "Reembolso parcial da sua assinatura",
+      intro: (montant) => `Foi feito um reembolso de <strong>${montant}</strong> sobre o pagamento da sua assinatura do ImmoPlatform Pro.`,
+      suite: "A sua assinatura e o seu acesso não mudam. Se este reembolso não é o que esperava, responda a este e-mail.",
+    },
+    bouton: "Ver a minha assinatura →",
   },
   finAcces: {
     essaiBientot: {

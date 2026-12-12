@@ -648,6 +648,36 @@ export function accessEndEmail(params: {
   };
 }
 
+/**
+ * Au gestionnaire dont un paiement d'abonnement vient d'être remboursé (voir traiterRemboursementAbonnement,
+ * remboursementPaiement.service.ts) : remboursement « total » (abonnement résilié, accès arrêté) ou « partiel » (rien n'est coupé).
+ */
+export function abonnementRembourseEmail(params: { montant: string; total: boolean; frontendUrl: string; langue?: Langue }) {
+  const { montant, total, frontendUrl, langue = LANGUE_PAR_DEFAUT } = params;
+  const t = TEXTES_SUITE[langue].abonnementRembourse;
+  const m = total ? t.total : t.partiel;
+
+  return {
+    subject: m.sujet,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto;">
+        <h2 style="color:#0f172a;">${m.titre}</h2>
+        <p>${TEXTES_COMPTE[langue].bonjour}</p>
+        <p>${m.intro(escapeHtml(montant))}</p>
+        <p>${m.suite}</p>
+        <div style="text-align:center; margin: 24px 0 12px 0;">
+          <a href="${frontendUrl}/subscription" style="background:#2563eb; color:#ffffff; padding:10px 22px; text-decoration:none; font-weight:bold; font-size:13px; border-radius:8px; display:inline-block;">
+            ${t.bouton}
+          </a>
+        </div>
+        <p style="margin-top:24px; color:#6b7280; font-size:12px;">
+          ${TEXTES_COMPTE[langue].pied}
+        </p>
+      </div>
+    `,
+  };
+}
+
 const MESSAGE_ADMIN_TEXTES: Record<Langue, { signature: string; reponse: string }> = {
   fr: { signature: "L'équipe ImmoPlatform Pro", reponse: "Vous pouvez répondre directement à cet e-mail." },
   en: { signature: "The ImmoPlatform Pro team", reponse: "You can reply directly to this email." },
