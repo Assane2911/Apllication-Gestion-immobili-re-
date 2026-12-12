@@ -9,7 +9,7 @@ import { signalerEchecPrelevement } from "../services/echecPrelevement.service";
 import { solderEnLigne } from "../services/paiementEnLigne.service";
 import { signalerAbonnementNonRapproche, signalerPaiementNonRapproche } from "../services/paiementNonRapproche.service";
 import { sendPaymentReceiptEmail } from "../services/receipt.service";
-import { signalerRemboursementOuLitige } from "../services/remboursementPaiement.service";
+import { signalerRemboursementOuLitige, traiterRemboursementAbonnement } from "../services/remboursementPaiement.service";
 import { resteDu } from "../utils/montants";
 import { depuisPlusPetiteUnite, montantEncaisseParLePrestataire } from "../services/payment.service";
 import {
@@ -62,6 +62,12 @@ interface StripeCharge {
   payment_intent?: string | null;
   /** Total remboursé jusqu'ici, en plus petite unité de la devise (cumulatif en cas de remboursements partiels). */
   amount_refunded?: number;
+  /** Montant du débit, en plus petite unité de la devise. */
+  amount?: number;
+  /** Stripe l'indique lui-même : le débit est remboursé en totalité. */
+  refunded?: boolean;
+  /** Client Stripe du débit (présent pour un abonnement) : voir traiterRemboursementAbonnement. */
+  customer?: string | null;
   currency?: string;
 }
 
@@ -127,7 +133,20 @@ export const handleStripeWebhook = asyncHandler(async (req: Request, res: Respon
 
   if (evenement.type === "charge.refunded") {
     const debit = (evenement.data?.object ?? {}) as StripeCharge;
-    if (debit.id && debit.payment_intent && typeof debit.amount_refunded === "number") {
+    // Un client Stripe connu d'un compte = un paiement d'ABONNEMENT à la plateforme (traité à part : un remboursement total
+    // résilie l'abonnement et coupe l'accès). Sinon, c'est le chemin des loyers : on signale, sans rien modifier.
+    const abonnementTraite =
+      debit.id && debit.customer && typeof debit.amount_refunded === "number"
+        ? await traiterRemboursementAbonnement({
+            referenceStripe: debit.id,
+            client: debit.customer,
+            montantRembourse: debit.amount_refunded,
+            montantDebit: debit.amount,
+            rembourseTotalement: debit.refunded,
+            devise: debit.currency ?? "",
+          })
+        : false;
+    if (!abonnementTraite && debit.id && debit.payment_intent && typeof debit.amount_refunded === "number") {
       await signalerRemboursementOuLitige({
         nature: "REMBOURSEMENT",
         referenceStripe: debit.id,

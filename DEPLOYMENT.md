@@ -224,6 +224,8 @@ La liste de référence, avec tous les commentaires, reste `backend/.env.example
 | `RENT_ONLINE_PAYMENTS` | loyer payé en ligne par Stripe | laisser `false` |
 | `PAYMENT_KEYS_ENCRYPTION_KEY` | chiffre les identifiants PayDunya de chaque agence | sensible, Production seulement ; **ne plus la changer** une fois des comptes enregistrés |
 
+**Rembourser un abonnement par carte.** Rembourser un paiement dans Stripe ne résilie pas l'abonnement : sans suite, il reprélèverait la carte à l'échéance suivante. La plateforme s'en charge : quand Stripe annonce (`charge.refunded`) un remboursement **total** du paiement d'un abonnement, l'abonnement Stripe est **résilié tout de suite** et l'accès de l'agence est **arrêté** (message dans Sentry, ligne « abonnement.rembourse » au journal d'activité du compte). Un remboursement **partiel** (geste commercial) ne coupe rien : Sentry est seulement prévenu. Si Stripe est injoignable pour la résiliation, le webhook répond en erreur et Stripe rejoue l'événement. Le compte est retrouvé par son **client Stripe** : l'événement `charge.refunded` doit donc rester activé sur le point de terminaison du webhook (voir `backend/.env.example`). Bonne pratique côté Stripe : résilier l'abonnement et rembourser dans la même fenêtre (*Actions → Annuler l'abonnement → Immédiatement*, avec la case de remboursement). Le remboursement d'un paiement qui n'est pas celui d'un abonnement (loyer) ne modifie rien : le gestionnaire est prévenu par e-mail.
+
 ### WhatsApp (API Meta Cloud)
 
 Sans `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID`, l'envoi retombe sur une simulation : aucun message réel n'est envoyé.
