@@ -414,7 +414,7 @@ const zone: ZonePartage = {
     subscription: {
       noPaymentMethod: "Ningún medio de pago está disponible en su moneda de visualización ({{currency}}). Cambie su moneda a euro o franco CFA para suscribirse.",
       historySummary: { label: "Resumen de pagos", payments: "Pagos", total: "Total pagado", last: "Último pago", lastNone: "—", pending: "Pendientes", pendingHint: "Registrados, pendientes de validación" },
-      historyStatus: { PAID: "Pagado", PENDING: "Pendiente de validación", REJECTED: "Rechazado", REFUNDED: "Reembolsado" },
+      historyStatus: { PAID: "Pagado", PENDING: "Pendiente de validación", REJECTED: "Rechazado", REFUNDED: "Reembolsado", DISPUTED: "Impugnado" },
       exportHistory: "Exportar el historial (CSV)",
       csv: { currency: "Divisa", reference: "Referencia" },
       annualSaving: "Ahorra {{amount}} al año",

@@ -412,7 +412,7 @@ const zone = {
     subscription: {
       noPaymentMethod: "Aucun moyen de règlement n'est disponible dans votre devise d'affichage ({{currency}}). Passez votre devise en euro ou en franc CFA pour souscrire.",
       historySummary: { label: "Synthèse des paiements", payments: "Paiements", total: "Total réglé", last: "Dernier paiement", lastNone: "—", pending: "En attente", pendingHint: "Enregistrés, en attente de validation" },
-      historyStatus: { PAID: "Réglé", PENDING: "En attente de validation", REJECTED: "Refusé", REFUNDED: "Remboursé" },
+      historyStatus: { PAID: "Réglé", PENDING: "En attente de validation", REJECTED: "Refusé", REFUNDED: "Remboursé", DISPUTED: "Contesté" },
       exportHistory: "Exporter l'historique (CSV)",
       csv: { currency: "Devise", reference: "Référence" },
       annualSaving: "Vous économisez {{amount}} par an",

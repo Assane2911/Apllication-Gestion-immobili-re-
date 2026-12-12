@@ -291,6 +291,7 @@ const zone = {
       STRIPE_UNREACHABLE_NOTHING_DELETED: "Impossible de contacter Stripe pour le moment. Rien n'a été supprimé : réessayez plus tard.",
       STRIPE_REFUSED_CANCEL_SUBSCRIPTION: "Stripe a refusé la résiliation de l'abonnement. Rien n'a été supprimé : réessayez plus tard.",
       STRIPE_PAYMENT_LOOKUP_FAILED: "Stripe a refusé de retrouver la session du paiement {{paymentIntent}} (HTTP {{status}}).",
+      STRIPE_CHARGE_LOOKUP_FAILED: "Stripe a refusé de retrouver le débit {{debit}} (HTTP {{status}}).",
       PAYDUNYA_UNREACHABLE: "Impossible de contacter PayDunya pour le moment. Réessayez plus tard.",
       PAYDUNYA_BAD_RESPONSE: "Réponse inattendue de PayDunya. Réessayez plus tard.",
       PAYDUNYA_INIT_FAILED: "Échec de l'initialisation du paiement PayDunya.",

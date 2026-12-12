@@ -9,7 +9,7 @@ import { signalerEchecPrelevement } from "../services/echecPrelevement.service";
 import { solderEnLigne } from "../services/paiementEnLigne.service";
 import { signalerAbonnementNonRapproche, signalerPaiementNonRapproche } from "../services/paiementNonRapproche.service";
 import { sendPaymentReceiptEmail } from "../services/receipt.service";
-import { signalerRemboursementOuLitige, traiterRemboursementAbonnement } from "../services/remboursementPaiement.service";
+import { signalerRemboursementOuLitige, traiterLitigeAbonnement, traiterRemboursementAbonnement } from "../services/remboursementPaiement.service";
 import { resteDu } from "../utils/montants";
 import { depuisPlusPetiteUnite, montantEncaisseParLePrestataire } from "../services/payment.service";
 import {
@@ -74,6 +74,8 @@ interface StripeCharge {
 /** Contestation d'un paiement auprès de la banque du client — reçu sur `charge.dispute.created`. */
 interface StripeDispute {
   id?: string;
+  /** Le débit contesté (`ch_…`) : par son client, on retrouve le compte d'un abonnement. */
+  charge?: string | null;
   payment_intent?: string | null;
   amount?: number;
   currency?: string;
@@ -160,7 +162,20 @@ export const handleStripeWebhook = asyncHandler(async (req: Request, res: Respon
 
   if (evenement.type === "charge.dispute.created") {
     const litige = (evenement.data?.object ?? {}) as StripeDispute;
-    if (litige.id && litige.payment_intent && typeof litige.amount === "number") {
+    // Un débit dont le client est celui d'un compte = un paiement d'ABONNEMENT à la plateforme (résilié et accès coupé, voir
+    // traiterLitigeAbonnement). Sinon, c'est le chemin des loyers : on signale, sans rien modifier.
+    const abonnementTraite =
+      litige.id && litige.charge && typeof litige.amount === "number"
+        ? await traiterLitigeAbonnement({
+            referenceStripe: litige.id,
+            debit: litige.charge,
+            montantBrut: litige.amount,
+            devise: litige.currency ?? "",
+            motif: litige.reason ?? null,
+            reponseAvant: typeof litige.evidence_details?.due_by === "number" ? new Date(litige.evidence_details.due_by * 1000) : null,
+          })
+        : false;
+    if (!abonnementTraite && litige.id && litige.payment_intent && typeof litige.amount === "number") {
       await signalerRemboursementOuLitige({
         nature: "LITIGE",
         referenceStripe: litige.id,
