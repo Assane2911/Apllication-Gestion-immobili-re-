@@ -168,10 +168,10 @@ describe("signalerRemboursementOuLitige : à qui, et quoi", () => {
     expect((await journal(concerne.manager.id)).length).toBe(1);
   });
 
-  it("l'abonnement à la plateforme n'est signalé qu'à Sentry (niveau erreur, étiqueté, montant converti), sans message ni journal", async () => {
+  it("un abonnement dont le compte a été supprimé n'est signalé qu'à Sentry (niveau erreur, étiqueté, montant converti), sans message ni journal", async () => {
     const manager = await createManager();
     await testDb.insert(platformSubscriptions).values({
-      userId: manager.id,
+      userId: null,
       plan: "PRO",
       amount: 29,
       currency: "EUR",
@@ -198,7 +198,7 @@ describe("signalerRemboursementOuLitige : à qui, et quoi", () => {
     expect(await journal(manager.id)).toEqual([]);
   });
 
-  it("un abonnement prime : même si une facture portait la même référence, aucun gestionnaire n'est prévenu", async () => {
+  it("un abonnement prime : même si une facture portait la même référence, le gestionnaire n'est pas prévenu comme d'un loyer", async () => {
     const { manager } = await loyer({ session: "cs_double" });
     await testDb.insert(platformSubscriptions).values({
       userId: manager.id,
@@ -216,8 +216,10 @@ describe("signalerRemboursementOuLitige : à qui, et quoi", () => {
 
     await signalerRemboursementOuLitige(remboursement());
 
-    expect(envoi).not.toHaveBeenCalled();
-    expect(await journal(manager.id)).toEqual([]);
+    // Traité comme un abonnement (e-mail d'abonnement, journal d'abonnement), jamais comme le loyer de la facture.
+    expect(envoi).toHaveBeenCalledTimes(1);
+    expect(String(envoi.mock.calls[0][1])).not.toMatch(/loyer/i);
+    expect((await journal(manager.id)).map((l: { action: string }) => l.action)).toEqual(["abonnement.rembourse"]);
   });
 
   it("un litige sur un abonnement dit « litige » à Sentry ; un Sentry indisponible ne fait jamais échouer le signalement", async () => {
