@@ -154,6 +154,8 @@ export const handleStripeWebhook = asyncHandler(async (req: Request, res: Respon
         referenceStripe: debit.id,
         paymentIntent: debit.payment_intent,
         montantBrut: debit.amount_refunded,
+        montantDebit: debit.amount,
+        rembourseTotalement: debit.refunded,
         devise: debit.currency ?? "",
       });
     }

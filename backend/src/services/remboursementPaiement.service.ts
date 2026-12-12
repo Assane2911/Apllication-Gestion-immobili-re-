@@ -46,6 +46,9 @@ export interface EvenementPaiement {
   /** Montant remboursé ou contesté, en plus petite unité de la devise. */
   montantBrut: number;
   devise: string;
+  /** Remboursement : montant du débit, et Stripe dit lui-même que le débit est remboursé en totalité (voir RemboursementAbonnement). */
+  montantDebit?: number;
+  rembourseTotalement?: boolean;
   /** Litige : motif donné par la banque du locataire. */
   motif?: string | null;
   /** Litige : date limite pour répondre depuis le tableau de bord Stripe. */
@@ -57,10 +60,11 @@ export interface EvenementPaiement {
  * sa quittance alors que l'argent est reparti (ou va l'être) : sans cela, personne ne le savait.
  *
  * Pour un LOYER, rien n'est modifié — ni la facture, ni l'abonnement. C'est au gestionnaire de décider (annuler la quittance,
- * réclamer le loyer, répondre à la banque) : il reçoit un email et une ligne au journal d'activité. Pour l'abonnement à
- * la plateforme, aucun gestionnaire à prévenir : l'événement remonte à Sentry. Un REMBOURSEMENT d'abonnement, lui, est traité par
- * traiterRemboursementAbonnement (ci-dessous), qui résilie et coupe l'accès quand il est total ; ce chemin-ci ne sert plus à un
- * remboursement que par le paiement (sans client Stripe) et aux litiges. Un même événement rejoué ne prévient
+ * réclamer le loyer, répondre à la banque) : il reçoit un email et une ligne au journal d'activité. Un abonnement à la plateforme réglé
+ * par carte avec renouvellement automatique est traité par traiterRemboursementAbonnement / traiterLitigeAbonnement (retrouvé par son
+ * client Stripe). Ce chemin-ci reçoit le reste : un abonnement payé en PAIEMENT UNIQUE (aucun client Stripe, seule la session Checkout le
+ * relie à son compte) est traité comme les autres — remboursement total ou litige : accès coupé et paiement marqué ; remboursement partiel :
+ * rien n'est coupé — sauf si le compte a payé plus récemment, auquel cas l'accès actuel est conservé. Un même événement rejoué ne prévient
  * qu'une fois ; un remboursement supplémentaire (autre montant remboursé) prévient de nouveau.
  */
 export async function signalerRemboursementOuLitige(evenement: EvenementPaiement): Promise<void> {
@@ -72,9 +76,12 @@ export async function signalerRemboursementOuLitige(evenement: EvenementPaiement
   const natureTexte = evenement.nature === "REMBOURSEMENT" ? "remboursement" : "litige";
   const cle = `${evenement.nature}:${evenement.referenceStripe}:${evenement.montantBrut}`;
 
-  try {
-    const [abonnement] = await db.select().from(platformSubscriptions).where(eq(platformSubscriptions.paymentRef, sessionId));
-    if (abonnement) {
+  // Abonnement à la plateforme payé en PAIEMENT UNIQUE (aucun client Stripe : seule la session Checkout le relie à son compte). Hors du
+  // try : si Stripe échoue à résilier, l'erreur remonte, le webhook répond en erreur et Stripe rejoue l'événement.
+  const [abonnement] = await db.select().from(platformSubscriptions).where(eq(platformSubscriptions.paymentRef, sessionId));
+  if (abonnement) {
+    const [compte] = abonnement.userId ? await db.select().from(users).where(eq(users.id, abonnement.userId)) : [];
+    if (!compte) {
       await signalerASentry(`Abonnement à la plateforme : ${natureTexte} d'un paiement Stripe (à examiner)`, {
         level: "error",
         tags: { source: "abonnement.remboursement_ou_litige", nature: evenement.nature },
@@ -82,7 +89,29 @@ export async function signalerRemboursementOuLitige(evenement: EvenementPaiement
       });
       return;
     }
+    if (evenement.nature === "REMBOURSEMENT") {
+      await appliquerRemboursementAbonnement(
+        compte,
+        {
+          referenceStripe: evenement.referenceStripe,
+          montantRembourse: evenement.montantBrut,
+          montantDebit: evenement.montantDebit,
+          rembourseTotalement: evenement.rembourseTotalement,
+          devise: evenement.devise,
+        },
+        abonnement
+      );
+    } else {
+      await appliquerLitigeAbonnement(
+        compte,
+        { referenceStripe: evenement.referenceStripe, montantBrut: evenement.montantBrut, devise: evenement.devise, motif: evenement.motif, reponseAvant: evenement.reponseAvant },
+        abonnement
+      );
+    }
+    return;
+  }
 
+  try {
     const [ligne] = await db
       .select({ invoice: invoices, property: properties })
       .from(invoices)
@@ -186,7 +215,17 @@ export interface RemboursementAbonnement {
 export async function traiterRemboursementAbonnement(evenement: RemboursementAbonnement): Promise<boolean> {
   const [compte] = await db.select().from(users).where(eq(users.stripeCustomerId, evenement.client));
   if (!compte) return false;
+  await appliquerRemboursementAbonnement(compte, evenement);
+  return true;
+}
 
+type SousAbonnement = typeof platformSubscriptions.$inferSelect;
+
+/**
+ * Cœur du traitement d'un remboursement d'abonnement, une fois le compte retrouvé : par son client Stripe (abonnement par carte), ou par la
+ * ligne d'historique que la session Checkout désigne (`ligne`, paiement UNIQUE sans client Stripe).
+ */
+async function appliquerRemboursementAbonnement(compte: typeof users.$inferSelect, evenement: Omit<RemboursementAbonnement, "client">, ligne?: SousAbonnement): Promise<void> {
   const devise = evenement.devise.toUpperCase();
   const montant = depuisPlusPetiteUnite(evenement.montantRembourse, devise);
   const total =
@@ -198,12 +237,18 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
     .select({ id: activityLogs.id })
     .from(activityLogs)
     .where(and(eq(activityLogs.managerId, compte.id), eq(activityLogs.action, "abonnement.rembourse"), like(activityLogs.details, `%[${cle}]%`)));
-  if (dejaTraite) return true;
+  if (dejaTraite) return;
+
+  // Un paiement unique ancien, alors que le compte en a payé un plus récent depuis : l'accès actuel repose sur celui-là, on n'y touche pas.
+  const accesConserve = total && ligne !== undefined && (await existePaiementPlusRecent(compte.id, ligne));
+  const coupe = total && !accesConserve;
 
   await signalerASentry(
-    total
+    coupe
       ? "Abonnement à la plateforme : paiement Stripe remboursé en totalité, abonnement résilié et accès coupé"
-      : "Abonnement à la plateforme : paiement Stripe remboursé en partie (rien n'a été coupé)",
+      : accesConserve
+        ? "Abonnement à la plateforme : ancien paiement remboursé en totalité, accès conservé (un paiement plus récent existe)"
+        : "Abonnement à la plateforme : paiement Stripe remboursé en partie (rien n'a été coupé)",
     {
       level: total ? "warning" : "error",
       tags: { source: "abonnement.remboursement_ou_litige", nature: "REMBOURSEMENT", total: String(total) },
@@ -211,7 +256,8 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
     }
   );
 
-  if (total) await couperAbonnement(compte, devise, montant, "REFUNDED");
+  if (coupe) await couperAbonnement(compte, devise, montant, "REFUNDED", ligne);
+  else if (accesConserve && ligne) await db.update(platformSubscriptions).set({ status: "REFUNDED" }).where(eq(platformSubscriptions.id, ligne.id));
 
   await logActivity({
     managerId: compte.id,
@@ -219,9 +265,11 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
     entityType: "subscription",
     entityId: compte.id,
     entityLabel: "Abonnement à la plateforme",
-    details: total
+    details: coupe
       ? `Paiement d'abonnement remboursé en totalité (${formaterMontant(montant, devise)}) : abonnement résilié et accès arrêté. [${cle}]`
-      : `Paiement d'abonnement remboursé en partie (${formaterMontant(montant, devise)}) : abonnement et accès inchangés. [${cle}]`,
+      : accesConserve
+        ? `Ancien paiement d'abonnement remboursé en totalité (${formaterMontant(montant, devise)}) : accès inchangé, un paiement plus récent existe. [${cle}]`
+        : `Paiement d'abonnement remboursé en partie (${formaterMontant(montant, devise)}) : abonnement et accès inchangés. [${cle}]`,
   });
 
   // Le gestionnaire est prévenu dans sa langue. Au mieux : le compte est déjà traité, un e-mail qui ne part pas ne doit pas faire rejouer
@@ -229,7 +277,7 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
   try {
     const { subject, html } = abonnementRembourseEmail({
       montant: formaterMontant(montant, devise || "EUR", langueOuDefaut(compte.language)),
-      total,
+      total: coupe,
       frontendUrl: env.frontendUrl,
       langue: langueOuDefaut(compte.language),
     });
@@ -237,7 +285,15 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
   } catch (err) {
     console.error(`[stripe] E-mail de remboursement d'abonnement non envoyé (${evenement.referenceStripe}) :`, err);
   }
-  return true;
+}
+
+/** Le compte a-t-il réglé un paiement d'abonnement PLUS RÉCENT que celui-ci ? (l'accès repose alors sur lui, pas sur le paiement visé) */
+async function existePaiementPlusRecent(userId: string, ligne: SousAbonnement): Promise<boolean> {
+  const reglees = await db
+    .select({ id: platformSubscriptions.id, createdAt: platformSubscriptions.createdAt })
+    .from(platformSubscriptions)
+    .where(and(eq(platformSubscriptions.userId, userId), eq(platformSubscriptions.status, "PAID")));
+  return reglees.some((l) => l.id !== ligne.id && l.createdAt.getTime() > ligne.createdAt.getTime());
 }
 
 /**
@@ -251,7 +307,7 @@ export async function traiterRemboursementAbonnement(evenement: RemboursementAbo
  * calcul d'une période ou d'un crédit lors d'une réinscription. On retrouve la ligne par son montant et sa devise (la plus récente
  * d'abord) : le débit Stripe ne porte pas notre référence.
  */
-async function couperAbonnement(compte: typeof users.$inferSelect, devise: string, montant: number, statutDuPaiement: "REFUNDED" | "DISPUTED"): Promise<void> {
+async function couperAbonnement(compte: typeof users.$inferSelect, devise: string, montant: number, statutDuPaiement: "REFUNDED" | "DISPUTED", ligne?: SousAbonnement): Promise<void> {
   if (compte.stripeSubscriptionId) await cancelStripeSubscriptionNow(compte.stripeSubscriptionId);
   const maintenant = new Date();
   await db
@@ -263,6 +319,12 @@ async function couperAbonnement(compte: typeof users.$inferSelect, devise: strin
       stripeSubscriptionId: null,
     })
     .where(eq(users.id, compte.id));
+
+  // Paiement unique : la session Checkout désigne la ligne exacte, pas besoin de la deviner par son montant.
+  if (ligne) {
+    await db.update(platformSubscriptions).set({ status: statutDuPaiement }).where(eq(platformSubscriptions.id, ligne.id));
+    return;
+  }
 
   const lignesReglees = await db
     .select()
@@ -318,7 +380,12 @@ export async function traiterLitigeAbonnement(litige: LitigeAbonnement): Promise
   if (!client) return false;
   const [compte] = await db.select().from(users).where(eq(users.stripeCustomerId, client));
   if (!compte) return false;
+  await appliquerLitigeAbonnement(compte, litige);
+  return true;
+}
 
+/** Cœur du traitement d'un litige d'abonnement, une fois le compte retrouvé (par client Stripe, ou par la ligne du paiement unique). */
+async function appliquerLitigeAbonnement(compte: typeof users.$inferSelect, litige: Omit<LitigeAbonnement, "debit"> & { debit?: string }, ligne?: SousAbonnement): Promise<void> {
   const devise = litige.devise.toUpperCase();
   const montant = depuisPlusPetiteUnite(litige.montantBrut, devise);
   const cle = `ABONNEMENT_LITIGE:${litige.referenceStripe}:${litige.montantBrut}`;
@@ -327,32 +394,40 @@ export async function traiterLitigeAbonnement(litige: LitigeAbonnement): Promise
     .select({ id: activityLogs.id })
     .from(activityLogs)
     .where(and(eq(activityLogs.managerId, compte.id), eq(activityLogs.action, "abonnement.litige"), like(activityLogs.details, `%[${cle}]%`)));
-  if (dejaTraite) return true;
+  if (dejaTraite) return;
 
-  await signalerASentry("Abonnement à la plateforme : paiement Stripe contesté (litige), abonnement résilié et accès coupé : à répondre depuis Stripe", {
-    level: "error",
-    tags: { source: "abonnement.remboursement_ou_litige", nature: "LITIGE" },
-    extra: {
-      reference: litige.referenceStripe,
-      debit: litige.debit,
-      montant,
-      devise,
-      motif: litige.motif ?? null,
-      reponseAvant: litige.reponseAvant ? litige.reponseAvant.toISOString() : null,
-      compte: compte.id,
-    },
-  });
+  const accesConserve = ligne !== undefined && (await existePaiementPlusRecent(compte.id, ligne));
 
-  await couperAbonnement(compte, devise, montant, "DISPUTED");
+  await signalerASentry(
+    accesConserve
+      ? "Abonnement à la plateforme : ancien paiement Stripe contesté (litige), accès conservé (un paiement plus récent existe) : à répondre depuis Stripe"
+      : "Abonnement à la plateforme : paiement Stripe contesté (litige), abonnement résilié et accès coupé : à répondre depuis Stripe",
+    {
+      level: "error",
+      tags: { source: "abonnement.remboursement_ou_litige", nature: "LITIGE" },
+      extra: {
+        reference: litige.referenceStripe,
+        debit: litige.debit ?? null,
+        montant,
+        devise,
+        motif: litige.motif ?? null,
+        reponseAvant: litige.reponseAvant ? litige.reponseAvant.toISOString() : null,
+        compte: compte.id,
+      },
+    }
+  );
+
+  if (accesConserve && ligne) await db.update(platformSubscriptions).set({ status: "DISPUTED" }).where(eq(platformSubscriptions.id, ligne.id));
+  else await couperAbonnement(compte, devise, montant, "DISPUTED", ligne);
 
   const date = litige.reponseAvant?.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const consequence = accesConserve ? "accès inchangé, un paiement plus récent existe" : "abonnement résilié et accès arrêté";
   await logActivity({
     managerId: compte.id,
     action: "abonnement.litige",
     entityType: "subscription",
     entityId: compte.id,
     entityLabel: "Abonnement à la plateforme",
-    details: `Paiement d'abonnement contesté auprès de la banque (${formaterMontant(montant, devise)}${litige.motif ? `, motif : ${litige.motif}` : ""}${date ? `, réponse avant le ${date}` : ""}) : abonnement résilié et accès arrêté. [${cle}]`,
+    details: `Paiement d'abonnement contesté auprès de la banque (${formaterMontant(montant, devise)}${litige.motif ? `, motif : ${litige.motif}` : ""}${date ? `, réponse avant le ${date}` : ""}) : ${consequence}. [${cle}]`,
   });
-  return true;
 }

@@ -957,7 +957,7 @@ describe("POST /api/payments/stripe/webhook", () => {
       expect(envoiEmail).not.toHaveBeenCalled();
     });
 
-    it("signale à Sentry le remboursement d'un abonnement à la plateforme, sans prévenir de gestionnaire", async () => {
+    it("signale à Sentry le remboursement d'un abonnement à la plateforme (débit sans montant : pas de remboursement total présumé, rien n'est coupé) et prévient le gestionnaire de son abonnement", async () => {
       const envoiEmail = vi.spyOn(emailService, "sendEmail").mockResolvedValue({ simulated: false } as never);
       const signalement = vi.spyOn(Sentry, "captureMessage");
       const manager = await createManager();
@@ -978,7 +978,10 @@ describe("POST /api/payments/stripe/webhook", () => {
 
       expect(res.status).toBe(200);
       expect(signalement).toHaveBeenCalledWith(expect.stringMatching(/abonnement/i), expect.anything());
-      expect(envoiEmail).not.toHaveBeenCalled();
+      expect(envoiEmail).toHaveBeenCalledTimes(1);
+      expect(envoiEmail.mock.calls[0][0]).toBe(manager.email);
+      const compte = (await testDb.select().from(users).where(eq(users.id, manager.id)))[0];
+      expect(compte.subscriptionStatus).not.toBe("EXPIRED");
     });
 
     it("répond 5xx quand Stripe est injoignable, pour que Stripe rejoue l'événement", async () => {
