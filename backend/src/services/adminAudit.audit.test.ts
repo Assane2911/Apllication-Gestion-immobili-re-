@@ -8,7 +8,6 @@ import { testDb } from "../test/setupTestDb";
 import {
   ADMIN_AUDIT_ACTION_LABELS,
   ADMIN_AUDIT_ACTIONS,
-  actionFinanciere,
   logAdminAction,
   PREFIXES_ACTIONS_FINANCIERES,
 } from "./adminAudit.service";
@@ -32,16 +31,15 @@ afterEach(() => {
  * se répartissent ainsi :
  *
  *  - 49 tuées par ce fichier : la liste fermée des 21 actions et leurs 21 libellés (écrits ici en toutes lettres : le filtre
- *    de la page d'audit et le CSV remis au comptable en dépendent), les cinq façons de se tromper dans `actionFinanciere`,
+ *    de la page d'audit et le CSV remis au comptable en dépendent), les façons de se tromper dans la reconnaissance par préfixe,
  *    l'administrateur retrouvé par son identifiant (et non le premier compte venu), la cible et son libellé laissés vides,
  *    le message écrit en console et le masquage des valeurs de la requête, l'erreur et la source envoyées à Sentry.
  *  - 1 équivalente, non testable : `if (admin) adminEmail = admin.email` sans le `if`. La colonne `admin_id` est une clé
  *    étrangère vers `users` : un administrateur introuvable ferait déjà échouer l'insertion, avec le même effet (aucune
  *    ligne écrite, erreur remontée à Sentry).
  *
- * À noter : `actionFinanciere` n'est appelée nulle part dans le code de production (la purge de conservation.service.ts
- * utilise directement `PREFIXES_ACTIONS_FINANCIERES`). Elle est testée ici parce qu'elle est exportée et documentée comme
- * la règle de reconnaissance ; la retirer serait une décision à part.
+ * À noter : la règle de reconnaissance d'une pièce financière est la liste `PREFIXES_ACTIONS_FINANCIERES`, que la purge de
+ * conservation.service.ts applique directement ; elle est testée ici avec la liste des actions.
  */
 describe("liste fermée des actions et libellés", () => {
   it("la liste des actions journalisables est exactement celle-ci, dans cet ordre", () => {
@@ -97,32 +95,34 @@ describe("liste fermée des actions et libellés", () => {
   });
 });
 
-describe("actionFinanciere : une pièce financière se reconnaît à son préfixe, au début de l'action", () => {
+describe("PREFIXES_ACTIONS_FINANCIERES : une pièce financière se reconnaît à son préfixe, au début de l'action", () => {
+  const financiere = (action: string) => PREFIXES_ACTIONS_FINANCIERES.some((prefixe) => action.startsWith(prefixe));
+
   it("les préfixes protégés sont « subscription. » et « platform.bank_details. »", () => {
     expect([...PREFIXES_ACTIONS_FINANCIERES]).toEqual(["subscription.", "platform.bank_details."]);
   });
 
-  it("reconnaît chaque action financière de la liste, sous l'un ou l'autre préfixe", () => {
-    expect(actionFinanciere("subscription.grant_days")).toBe(true);
-    expect(actionFinanciere("subscription.bank_transfer.confirm")).toBe(true);
-    expect(actionFinanciere("platform.bank_details.update")).toBe(true);
-    expect(actionFinanciere("subscription.une_action_future")).toBe(true);
+  it("couvre chaque action financière de la liste, sous l'un ou l'autre préfixe, et celles de demain", () => {
+    expect(financiere("subscription.grant_days")).toBe(true);
+    expect(financiere("subscription.bank_transfer.confirm")).toBe(true);
+    expect(financiere("platform.bank_details.update")).toBe(true);
+    expect(financiere("subscription.une_action_future")).toBe(true);
   });
 
-  it("refuse toute autre action, y compris celles qui contiennent le préfixe ailleurs qu'au début", () => {
+  it("ne couvre aucune autre action de la liste, ni celles qui contiennent le préfixe ailleurs qu'au début", () => {
     for (const action of ADMIN_AUDIT_ACTIONS.filter((a) => !a.startsWith("subscription.") && !a.startsWith("platform.bank_details."))) {
-      expect(actionFinanciere(action)).toBe(false);
+      expect(financiere(action)).toBe(false);
     }
-    expect(actionFinanciere("xsubscription.grant_days")).toBe(false);
-    expect(actionFinanciere("manager.subscription.grant_days")).toBe(false);
-    expect(actionFinanciere("platform.maintenance.end")).toBe(false);
+    expect(financiere("xsubscription.grant_days")).toBe(false);
+    expect(financiere("manager.subscription.grant_days")).toBe(false);
+    expect(financiere("platform.maintenance.end")).toBe(false);
   });
 
   it("le préfixe s'arrête au point : « subscriptions.x » et « subscription » seul ne sont pas financiers", () => {
-    expect(actionFinanciere("subscriptions.grant_days")).toBe(false);
-    expect(actionFinanciere("subscription")).toBe(false);
-    expect(actionFinanciere("platform.bank_details")).toBe(false);
-    expect(actionFinanciere("platform.bank_detailsX.update")).toBe(false);
+    expect(financiere("subscriptions.grant_days")).toBe(false);
+    expect(financiere("subscription")).toBe(false);
+    expect(financiere("platform.bank_details")).toBe(false);
+    expect(financiere("platform.bank_detailsX.update")).toBe(false);
   });
 });
 
