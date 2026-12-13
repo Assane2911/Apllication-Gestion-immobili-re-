@@ -77,10 +77,6 @@ export const ADMIN_AUDIT_ACTION_LABELS: Record<AdminAuditAction, string> = {
  */
 export const PREFIXES_ACTIONS_FINANCIERES = ["subscription.", "platform.bank_details."] as const;
 
-export function actionFinanciere(action: string): boolean {
-  return PREFIXES_ACTIONS_FINANCIERES.some((prefixe) => action.startsWith(prefixe));
-}
-
 export interface LogAdminActionParams {
   req?: Request;
   action: AdminAuditAction;
