@@ -248,7 +248,7 @@ Sans `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID`, l'envoi re
 | Variable | Rôle | Défaut / remarque |
 |---|---|---|
 | `SENTRY_DSN` | projet Sentry du backend | vide : Sentry désactivé |
-| `VITE_SENTRY_DSN` | projet Sentry du frontend | vide : Sentry désactivé |
+| `VITE_SENTRY_DSN` | projet Sentry du frontend | vide : Sentry désactivé. Aussi désactivé pour les robots (aperçus de liens Facebook ou WhatsApp, moteurs de recherche, repérés par leur identifiant de navigateur, voir `frontend/src/utils/robots.ts`) : leurs erreurs de chargement ne sont pas celles d'un visiteur |
 
 ### Frontend (projet Vercel `frontend`)
 
