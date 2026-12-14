@@ -3,6 +3,7 @@
 // de choses possible (erreurs JS non interceptées, promesses rejetées...) —
 // même logique que backend/src/instrument.ts, adaptée au frontend (Vite).
 import * as Sentry from "@sentry/react";
+import { estUnRobot } from "./utils/robots";
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 
@@ -10,7 +11,10 @@ const dsn = import.meta.env.VITE_SENTRY_DSN;
 // Sentry reste totalement inactif, aucune donnée n'est envoyée nulle part.
 // Ça permet de ne rien casser en local/dev tant que la variable n'est pas
 // renseignée.
-if (dsn) {
+//
+// Les robots (aperçus de liens Facebook ou WhatsApp, moteurs de recherche) n'envoient rien non plus : leurs « erreurs » de chargement
+// ne sont pas celles d'un visiteur et noyaient les vraies alertes (voir utils/robots.ts).
+if (dsn && !estUnRobot(typeof navigator === "undefined" ? undefined : navigator.userAgent)) {
   Sentry.init({
     dsn,
     environment: import.meta.env.MODE,
