@@ -1,6 +1,7 @@
 import { fileUrl } from "../api/client";
 import { COMPANY } from "../legal/companyInfo";
 import type { Listing } from "../types";
+import { photosAffichees } from "./photosAnnonce";
 
 /**
  * Doit rester identique à SITE_URL dans scripts/generate-sitemap.mjs — deux
@@ -35,7 +36,9 @@ function schemaOrgPlaceType(type: Listing["type"]): "Residence" | "Place" {
  * (Residence/Place + adresse) + offers (Offer).
  */
 export function buildListingJsonLd(listing: Listing) {
-  const image = fileUrl(listing.imageUrl);
+  // Toutes les photos de l'annonce (schema.org accepte une liste) ; une seule reste une simple adresse, comme avant.
+  const images = photosAffichees(listing).map((p) => fileUrl(p)).filter((u): u is string => Boolean(u));
+  const image = images.length > 1 ? images : images[0];
 
   return {
     "@context": "https://schema.org",

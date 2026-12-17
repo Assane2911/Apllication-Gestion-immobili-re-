@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ensembleTropLourd, MAX_PHOTOS_ANNONCE, mettreEnPremier, placesRestantes } from "./photosAnnonce";
+import { ensembleTropLourd, MAX_PHOTOS_ANNONCE, mettreEnPremier, photosAffichees, placesRestantes } from "./photosAnnonce";
 
 const fichier = (octets: number) => new File([new Uint8Array(octets)], "p.jpg", { type: "image/jpeg" });
 
@@ -40,5 +40,19 @@ describe("photos d'une annonce", () => {
     expect(ensembleTropLourd([fichier(2 * MO), fichier(2 * MO)])).toBe(false);
     expect(ensembleTropLourd([fichier(2 * MO), fichier(2 * MO + 1)])).toBe(true);
     expect(ensembleTropLourd([])).toBe(false);
+  });
+
+  describe("photosAffichees", () => {
+    it("renvoie la liste complète quand l'annonce en a une", () => {
+      expect(photosAffichees({ imageUrl: "a", photos: ["a", "b"] })).toEqual(["a", "b"]);
+    });
+    it("retombe sur la seule image principale sans le champ `photos` (favori ancien) ou avec une liste vide", () => {
+      expect(photosAffichees({ imageUrl: "a" })).toEqual(["a"]);
+      expect(photosAffichees({ imageUrl: "a", photos: [] })).toEqual(["a"]);
+    });
+    it("renvoie une liste vide pour une annonce sans photo", () => {
+      expect(photosAffichees({ imageUrl: null })).toEqual([]);
+      expect(photosAffichees({})).toEqual([]);
+    });
   });
 });

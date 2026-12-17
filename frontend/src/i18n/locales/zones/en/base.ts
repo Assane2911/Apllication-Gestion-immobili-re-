@@ -1340,6 +1340,14 @@ const zone: ZoneBase = {
     roomsCount_one: "{{count}} room",
     roomsCount_other: "{{count}} rooms",
     backToListings: "← All listings",
+    gallery: {
+      roleDescription: "photo gallery",
+      label: "Photos of the listing “{{title}}”",
+      photoOf: "{{title}} — photo {{n}} of {{total}}",
+      previous: "Previous photo",
+      next: "Next photo",
+      show: "Show photo {{n}} of {{total}}",
+    },
     notFound: "This listing is no longer available.",
     notFoundCta: "View all listings",
     leadForm: {
