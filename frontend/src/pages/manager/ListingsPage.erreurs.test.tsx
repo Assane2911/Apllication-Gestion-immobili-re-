@@ -185,7 +185,7 @@ describe("ListingsPage : refus du serveur, formulaire et partage", () => {
 
     it("publication refusée : l'erreur est montrée, le bouton « Publier » se débloque, la liste n'est pas rechargée", async () => {
       const user = userEvent.setup();
-      afficher([annonce({ id: "b", title: "Studio Plateau", status: "DRAFT" })]);
+      afficher([annonce({ id: "b", title: "Studio Plateau", status: "DRAFT", imageUrl: "http://s.test/a.jpg", photos: ["http://s.test/a.jpg"] })]);
       mockedApi.put.mockRejectedValue(erreurServeur("Complétez la description avant de publier."));
       await screen.findByText("Studio Plateau");
 
