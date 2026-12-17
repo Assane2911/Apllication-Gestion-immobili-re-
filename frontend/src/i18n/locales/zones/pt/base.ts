@@ -1340,6 +1340,14 @@ const zone: ZoneBase = {
     roomsCount_one: "{{count}} divisão",
     roomsCount_other: "{{count}} divisões",
     backToListings: "← Todos os anúncios",
+    gallery: {
+      roleDescription: "galeria de fotografias",
+      label: "Fotografias do anúncio «{{title}}»",
+      photoOf: "{{title}} — fotografia {{n}} de {{total}}",
+      previous: "Fotografia anterior",
+      next: "Fotografia seguinte",
+      show: "Mostrar a fotografia {{n}} de {{total}}",
+    },
     notFound: "Este anúncio já não está disponível.",
     notFoundCta: "Ver todos os anúncios",
     leadForm: {

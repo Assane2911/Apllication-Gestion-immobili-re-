@@ -1338,6 +1338,14 @@ const zone = {
     roomsCount_one: "{{count}} pièce",
     roomsCount_other: "{{count}} pièces",
     backToListings: "← Toutes les annonces",
+    gallery: {
+      roleDescription: "galerie de photos",
+      label: "Photos de l'annonce « {{title}} »",
+      photoOf: "{{title}} — photo {{n}} sur {{total}}",
+      previous: "Photo précédente",
+      next: "Photo suivante",
+      show: "Afficher la photo {{n}} sur {{total}}",
+    },
     notFound: "Cette annonce n'est plus disponible.",
     notFoundCta: "Voir toutes les annonces",
     leadForm: {

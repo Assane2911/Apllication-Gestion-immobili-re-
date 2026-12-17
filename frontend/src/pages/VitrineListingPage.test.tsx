@@ -84,6 +84,29 @@ describe("VitrineListingPage (fiche annonce individuelle)", () => {
     expect(data.offers.price).toBe(450);
   });
 
+  it("montre toutes les photos de l'annonce en galerie, et les liste dans les données structurées", async () => {
+    const user = userEvent.setup();
+    const photos = ["http://s.test/a.jpg", "http://s.test/b.jpg"];
+    mockedApi.get.mockResolvedValueOnce({ data: listing({ imageUrl: photos[0], photos }) });
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText("1 / 2")).toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Photo suivante" }));
+    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+    expect(screen.getByAltText(/photo 2 sur 2/)).toHaveAttribute("src", photos[1]);
+
+    const data = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.innerHTML);
+    expect(data.image).toEqual(photos);
+  });
+
+  it("une annonce sans photo n'affiche aucune galerie", async () => {
+    mockedApi.get.mockResolvedValueOnce({ data: listing({ imageUrl: null, photos: [] }) });
+    renderPage();
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Photo suivante" })).not.toBeInTheDocument();
+  });
+
   it("affiche un message dédié quand l'annonce n'existe plus", async () => {
     mockedApi.get.mockRejectedValueOnce({ response: { status: 404 }, isAxiosError: true });
     renderPage();

@@ -78,6 +78,14 @@ describe("buildListingJsonLd", () => {
     expect(data.image).toContain("/uploads/photo.jpg");
   });
 
+  it("liste toutes les photos quand l'annonce en a plusieurs, la principale d'abord ; une seule reste une simple adresse", () => {
+    const plusieurs = buildListingJsonLd(listing({ imageUrl: "/a.jpg", photos: ["/a.jpg", "/b.jpg", "/c.jpg"] })) as Record<string, unknown>;
+    expect(plusieurs.image).toEqual([expect.stringContaining("/a.jpg"), expect.stringContaining("/b.jpg"), expect.stringContaining("/c.jpg")]);
+
+    const seule = buildListingJsonLd(listing({ imageUrl: "/a.jpg", photos: ["/a.jpg"] })) as Record<string, unknown>;
+    expect(typeof seule.image).toBe("string");
+  });
+
   it("omet priceSpecification pour une vente (pas de période mensuelle)", () => {
     const data = buildListingJsonLd(listing({ type: "SALE", pricePeriod: "ONE_TIME" as Listing["pricePeriod"] })) as Record<string, unknown>;
     expect((data.offers as Record<string, unknown>).priceSpecification).toBeUndefined();

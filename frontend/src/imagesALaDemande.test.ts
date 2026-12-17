@@ -45,11 +45,16 @@ describe("images de listes et de cartes", () => {
     expect(fautives).toEqual([]);
   });
 
-  it("l'image principale de la fiche d'annonce est demandée en priorité, jamais différée", () => {
-    const source = readFileSync(join(SRC, "pages/VitrineListingPage.tsx"), "utf8");
-    const principale = balisesImg(source).find((b) => b.includes("listing.imageUrl"));
-    expect(principale).toBeDefined();
-    expect(principale).toContain('fetchPriority="high"');
-    expect(principale).not.toContain('loading="lazy"');
+  it("l'image affichée de la fiche d'annonce (la galerie) est demandée en priorité, jamais différée ; les vignettes, elles, sont différées", () => {
+    const source = readFileSync(join(SRC, "components/GaleriePhotos.tsx"), "utf8");
+    const balises = balisesImg(source);
+    const affichee = balises.find((b) => b.includes("photos[index]"));
+    expect(affichee).toBeDefined();
+    expect(affichee).toContain('fetchPriority="high"');
+    expect(affichee).not.toContain('loading="lazy"');
+    const vignette = balises.find((b) => b.includes("src={fileUrl(photo)"));
+    expect(vignette).toContain('loading="lazy"');
+    // La fiche passe par la galerie, et n'a plus d'image à elle.
+    expect(balisesImg(readFileSync(join(SRC, "pages/VitrineListingPage.tsx"), "utf8"))).toEqual([]);
   });
 });

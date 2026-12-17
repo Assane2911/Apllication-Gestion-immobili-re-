@@ -1,9 +1,10 @@
-import { Building2, Heart, Mail, MessageCircle, Phone } from "lucide-react";
+import { Heart, Mail, MessageCircle, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { api, apiErrorMessage, fileUrl, isRequestCancelled, liste } from "../api/client";
+import { api, apiErrorMessage, isRequestCancelled, liste } from "../api/client";
 import CarteAnnonce from "../components/CarteAnnonce";
+import GaleriePhotos from "../components/GaleriePhotos";
 import PiedVitrine from "../components/PiedVitrine";
 import SectionReglage from "../components/SectionReglage";
 import { useFavorisVitrine } from "../hooks/useFavorisVitrine";
@@ -15,6 +16,7 @@ import VitrineHeader from "../components/VitrineHeader";
 import type { Listing, LeadRequestType, PaginatedResponse } from "../types";
 import { trackEvent } from "../utils/analytics";
 import { countryLabel } from "../utils/countries";
+import { photosAffichees } from "../utils/photosAnnonce";
 import { buildListingJsonLd } from "../utils/structuredData";
 import ChampDate from "../components/ChampDate";
 
@@ -177,18 +179,11 @@ export default function VitrineListingPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-6">
             <div className="border border-slate-300 bg-white">
-              <div className="relative h-64 border-b border-slate-300 bg-slate-100 sm:h-96">
-                {listing.imageUrl ? (
-                  <img src={fileUrl(listing.imageUrl) ?? undefined} alt={listing.title} decoding="async" fetchPriority="high" className="h-full w-full object-cover" />
-                ) : (
-                  <div className="bande-motif absolute inset-0 flex items-center justify-center opacity-25" aria-hidden="true">
-                    <Building2 size={56} strokeWidth={1.5} className="text-ink-900" />
-                  </div>
-                )}
+              <GaleriePhotos photos={photosAffichees(listing)} titre={listing.title}>
                 {listing.featured && (
                   <span className="absolute right-3 top-3 bg-orange-700 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">{t("manager.listings.featuredBadge")}</span>
                 )}
-              </div>
+              </GaleriePhotos>
               <div className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
