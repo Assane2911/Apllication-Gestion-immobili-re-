@@ -41,7 +41,7 @@ async function agenceAvecFichiers(p: string) {
   const tenant = await createTenant(manager.id, { idDocument: `${p}/identite.pdf` });
   const owner = await createOwner(manager.id);
   const contract = await createContract(property.id, tenant.id, { status: "ACTIVE", scannedContractUrl: `${p}/contrat.pdf` });
-  await testDb.insert(listings).values({ managerId: manager.id, title: `Annonce ${p}`, imageUrl: `${p}/annonce.jpg`, ...MOTIFS });
+  await testDb.insert(listings).values({ managerId: manager.id, title: `Annonce ${p}`, imageUrl: `${p}/annonce.jpg`, additionalPhotos: JSON.stringify([`${p}/annonce-2.jpg`, `${p}/annonce-3.jpg`]), ...MOTIFS });
   await testDb.insert(issueReports).values({
     contractId: contract.id,
     tenantId: tenant.id,
@@ -59,7 +59,7 @@ async function agenceAvecFichiers(p: string) {
   await testDb.insert(messages).values({ contractId: contract.id, senderId: manager.id, senderRole: "MANAGER", content: "Texte seul", audioPath: null });
   await testDb.insert(ownerMessages).values({ ownerId: owner.id, managerId: manager.id, senderId: manager.id, senderRole: "MANAGER", content: "Vocal", audioPath: `${p}/vocal-proprio.webm` });
   await testDb.insert(ownerMessages).values({ ownerId: owner.id, managerId: manager.id, senderId: manager.id, senderRole: "MANAGER", content: "Texte seul", audioPath: null });
-  const chemins = ["logo.png", "tampon.png", "bien.jpg", "identite.pdf", "contrat.pdf", "annonce.jpg", "incident.jpg", "incident-2.jpg", "conge.pdf", "doc.pdf", "vocal.webm", "vocal-proprio.webm"].map((f) => `${p}/${f}`);
+  const chemins = ["logo.png", "tampon.png", "bien.jpg", "identite.pdf", "contrat.pdf", "annonce.jpg", "annonce-2.jpg", "annonce-3.jpg", "incident.jpg", "incident-2.jpg", "conge.pdf", "doc.pdf", "vocal.webm", "vocal-proprio.webm"].map((f) => `${p}/${f}`);
   return { manager, property, tenant, owner, contract, chemins };
 }
 

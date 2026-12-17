@@ -15,6 +15,7 @@ import { paysSchema } from "../utils/pays";
 import { dateSaisieSchema } from "../utils/dates";
 import { MONTANT_MAXIMUM, SURFACE_MAXIMUM } from "../utils/montant";
 import { construireSitemapAnnonces, PLAFOND_URLS_SITEMAP } from "../services/sitemapAnnonces.service";
+import { avecPhotos, MAX_PHOTOS_PAR_ANNONCE, photosDeLAnnonce, repartirPhotos } from "../utils/photosAnnonce";
 
 /**
  * Module "CRM Leads & Visites" + vitrine publique : annonces (listings)
@@ -113,7 +114,7 @@ const leadFilterSchema = z.object({
  */
 function toPublicListing(listing: typeof listings.$inferSelect) {
   const { managerId: _managerId, hiddenByAdminAt: _hidden, moderationReason: _reason, ...publicFields } = listing;
-  return publicFields;
+  return avecPhotos(publicFields);
 }
 
 /**
@@ -302,25 +303,91 @@ export const listListings = asyncHandler(async (req: Request, res: Response) => 
     db.select({ count: sql<number>`count(*)::int` }).from(listings).where(whereClause),
   ]);
 
-  res.json(buildPaginatedResult(rows, count, pagination));
+  res.json(buildPaginatedResult(rows.map(avecPhotos), count, pagination));
 });
 
 export const getListing = asyncHandler(async (req: Request, res: Response) => {
   const listing = await loadListingForManager(req.params.id, req.user!.userId);
-  res.json(listing);
+  res.json(avecPhotos(listing));
 });
+
+// --- Photos d'une annonce (1 à 5, la première est l'image principale) ---
+
+type FichiersAnnonce = { image?: Express.Multer.File[]; photos?: Express.Multer.File[] };
+
+/**
+ * Les nouvelles photos envoyées, dans l'ordre : le champ historique `image` (une seule photo, que l'ancien formulaire envoyait
+ * et qui REMPLAÇAIT la photo principale) d'abord, puis `photos` (plusieurs). Le contenu de chacune est confronté au type déclaré
+ * AVANT tout envoi vers le stockage.
+ */
+function nouvellesPhotos(req: Request): { image: Express.Multer.File[]; photos: Express.Multer.File[] } {
+  const fichiers = (req.files ?? {}) as FichiersAnnonce;
+  const image = fichiers.image ?? [];
+  const photos = fichiers.photos ?? [];
+  for (const fichier of [...image, ...photos]) assertFileContentMatchesDeclaredType(fichier);
+  return { image, photos };
+}
+
+/**
+ * Envoie les photos vers le stockage public. Si l'une échoue, celles déjà envoyées sont retirées (best-effort) : sans cela,
+ * un envoi partiel laissait des fichiers publics qu'aucune ligne en base ne référence.
+ */
+async function televerserPhotos(fichiers: Express.Multer.File[]): Promise<string[]> {
+  const resultats = await Promise.allSettled(fichiers.map((f) => uploadPublicFile(f, "listings")));
+  const echec = resultats.find((r): r is PromiseRejectedResult => r.status === "rejected");
+  if (echec) {
+    const envoyees = resultats.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    await Promise.all(envoyees.map((url) => deleteStorageObjectBestEffort(url).catch(() => undefined)));
+    throw echec.reason;
+  }
+  return resultats.map((r) => (r as PromiseFulfilledResult<string>).value);
+}
+
+function refuserTropDePhotos(total: number) {
+  if (total > MAX_PHOTOS_PAR_ANNONCE) {
+    throw new ApiError(400, `Une annonce accepte ${MAX_PHOTOS_PAR_ANNONCE} photos au plus`, "LISTING_PHOTO_LIMIT", { max: MAX_PHOTOS_PAR_ANNONCE });
+  }
+}
+
+function refuserPublicationSansPhoto() {
+  throw new ApiError(400, "Ajoutez au moins une photo pour publier l'annonce (ou enregistrez-la en brouillon)", "LISTING_PHOTO_REQUIRED");
+}
+
+/**
+ * Le champ `keep` : le tableau JSON des photos EXISTANTES à conserver, dans l'ordre voulu (la première devient la principale).
+ * Seules des adresses déjà portées par l'annonce sont acceptées : sinon un gestionnaire pourrait y glisser l'adresse d'un fichier
+ * qui n'est pas le sien, et la faire retirer du stockage à la prochaine modification.
+ */
+function lirePhotosConservees(brut: unknown, existantes: string[]): string[] {
+  let valeur: unknown = brut;
+  if (typeof brut === "string") {
+    try {
+      valeur = JSON.parse(brut);
+    } catch {
+      throw new ApiError(400, "Liste de photos à conserver invalide", "LISTING_PHOTO_INVALID");
+    }
+  }
+  if (!Array.isArray(valeur) || valeur.some((v) => typeof v !== "string" || !existantes.includes(v))) {
+    throw new ApiError(400, "Liste de photos à conserver invalide", "LISTING_PHOTO_INVALID");
+  }
+  return [...new Set(valeur as string[])];
+}
 
 export const createListing = asyncHandler(async (req: Request, res: Response) => {
   const body = listingSchema.parse(req.body);
-  assertFileContentMatchesDeclaredType(req.file);
-  const imageUrl = req.file ? await uploadPublicFile(req.file, "listings") : undefined;
+  const { image, photos } = nouvellesPhotos(req);
+  const aEnvoyer = [...image, ...photos];
+  refuserTropDePhotos(aEnvoyer.length);
+  // Une annonce est publiée par défaut : sans photo, elle ne l'est pas (le brouillon, lui, peut en attendre).
+  if ((body.status ?? "PUBLISHED") === "PUBLISHED" && aEnvoyer.length === 0) refuserPublicationSansPhoto();
+  const adresses = await televerserPhotos(aEnvoyer);
 
   const [listing] = await db
     .insert(listings)
     .values({
       ...body,
       currency: body.currency || "EUR",
-      imageUrl,
+      ...repartirPhotos(adresses),
       managerId: req.user!.userId,
     })
     .returning();
@@ -335,33 +402,53 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
     details: `Annonce créée : ${listing.title} (${listing.location})`,
   });
 
-  res.status(201).json(listing);
+  res.status(201).json(avecPhotos(listing));
 });
 
 export const updateListing = asyncHandler(async (req: Request, res: Response) => {
   const body = listingSchema.partial().parse(req.body);
   const existing = await loadListingForManager(req.params.id, req.user!.userId);
-  // Rien à enregistrer : un corps vide sans image produisait « No values to set » côté base, soit une erreur 500.
-  if (Object.keys(body).length === 0 && !req.file) throw new ApiError(400, "Aucune modification à enregistrer.", "NOTHING_TO_UPDATE");
 
   // La vérification de propriété (loadListingForManager, ci-dessus) doit
   // précéder l'upload — même garde-fou que updateProperty
   // (property.controller.ts) : sinon un gestionnaire pouvait faire stocker un
   // fichier arbitraire sur notre infrastructure en visant l'id de l'annonce
   // d'un AUTRE gestionnaire, le 404 n'arrivant qu'après coup.
-  assertFileContentMatchesDeclaredType(req.file);
-  const imageUrl = req.file ? await uploadPublicFile(req.file, "listings") : undefined;
+  const { image, photos } = nouvellesPhotos(req);
+  const aEnvoyer = [...image, ...photos];
+
+  const existantes = photosDeLAnnonce(existing);
+  // `keep` absent : l'ancien formulaire (une seule photo, qui remplaçait la principale) ou une modification sans rapport avec les
+  // photos. Les photos existantes restent, sauf la principale si une nouvelle `image` arrive.
+  const conservees =
+    req.body.keep === undefined ? (image.length > 0 ? existantes.slice(1) : existantes) : lirePhotosConservees(req.body.keep, existantes);
+  const finalesTotal = image.length + conservees.length + photos.length;
+  refuserTropDePhotos(finalesTotal);
+
+  const retirees = existantes.filter((adresse) => !conservees.includes(adresse));
+  const photosModifiees = aEnvoyer.length > 0 || retirees.length > 0 || conservees.some((adresse, i) => adresse !== existantes[i]);
+  // Rien à enregistrer : un corps vide sans photo produisait « No values to set » côté base, soit une erreur 500.
+  if (Object.keys(body).length === 0 && !photosModifiees) throw new ApiError(400, "Aucune modification à enregistrer.", "NOTHING_TO_UPDATE");
+
+  // Une annonce publiée doit avoir une photo. Une annonce déjà publiée SANS photo (permise avant cette règle) reste modifiable
+  // tant qu'on ne touche pas à ses photos ; la règle joue dès qu'on la publie, ou qu'on retire sa dernière photo.
+  if ((body.status ?? existing.status) === "PUBLISHED" && finalesTotal === 0 && (existing.status !== "PUBLISHED" || photosModifiees)) {
+    refuserPublicationSansPhoto();
+  }
+
+  const nouvelles = await televerserPhotos(aEnvoyer);
+  const adressesFinales = [...nouvelles.slice(0, image.length), ...conservees, ...nouvelles.slice(image.length)];
 
   const [listing] = await db
     .update(listings)
-    .set({ ...body, ...(imageUrl ? { imageUrl } : {}) })
+    .set({ ...body, ...(photosModifiees ? repartirPhotos(adressesFinales) : {}) })
     .where(eq(listings.id, existing.id))
     .returning();
 
-  // L'ancienne image part du stockage PUBLIC avec son remplacement : sinon elle restait accessible par son adresse, sans
-  // plus aucune ligne en base pour la retrouver. Après l'enregistrement, best-effort (un stockage indisponible ne doit
-  // pas faire échouer la modification).
-  if (imageUrl && existing.imageUrl) await deleteStorageObjectBestEffort(existing.imageUrl).catch(() => undefined);
+  // Les photos retirées ou remplacées partent du stockage PUBLIC : sinon elles restaient accessibles par leur adresse, sans plus
+  // aucune ligne en base pour les retrouver. Après l'enregistrement, best-effort (un stockage indisponible ne doit pas faire
+  // échouer la modification).
+  await Promise.all(retirees.map((adresse) => deleteStorageObjectBestEffort(adresse).catch(() => undefined)));
 
   await logActivity({
     req,
@@ -373,7 +460,7 @@ export const updateListing = asyncHandler(async (req: Request, res: Response) =>
     details: `Annonce modifiée : ${listing.title}`,
   });
 
-  res.json(listing);
+  res.json(avecPhotos(listing));
 });
 
 export const deleteListing = asyncHandler(async (req: Request, res: Response) => {
@@ -395,7 +482,7 @@ export const deleteListing = asyncHandler(async (req: Request, res: Response) =>
   // Le `catch` est ici, et pas seulement dans le service : best-effort
   // signifie que la suppression déjà enregistrée en base doit répondre
   // succès même si le stockage est indisponible.
-  await deleteStorageObjectBestEffort(existing.imageUrl).catch(() => undefined);
+  await Promise.all(photosDeLAnnonce(existing).map((adresse) => deleteStorageObjectBestEffort(adresse).catch(() => undefined)));
 
   await logActivity({
     req,

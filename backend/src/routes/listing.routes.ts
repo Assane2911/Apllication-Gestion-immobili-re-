@@ -20,6 +20,13 @@ import { listingLeadLimiter } from "../middleware/rateLimit";
 
 const router = Router();
 
+// `image` : le champ historique (une photo) ; `photos` : jusqu'à 5. Le plafond réel (5 au total, avec les photos conservées)
+// est vérifié par le contrôleur, avec un message précis : 10 ici ne sert qu'à borner ce que multer garde en mémoire.
+const uploadPhotosAnnonce = uploadListingImage.fields([
+  { name: "image", maxCount: 1 },
+  { name: "photos", maxCount: 10 },
+]);
+
 // Vitrine publique : aucune authentification, comme GET /api/subscription/plans
 // (voir subscription.routes.ts) — pas un `router.use(authenticate...)` global
 // suivi d'une exception, puisqu'ici c'est l'inverse qui domine (la majorité
@@ -45,7 +52,7 @@ router.post(
   authenticate,
   requireRole("MANAGER"),
   requireActiveSubscription,
-  uploadListingImage.single("image"),
+  uploadPhotosAnnonce,
   createListing
 );
 router.put(
@@ -53,7 +60,7 @@ router.put(
   authenticate,
   requireRole("MANAGER"),
   requireActiveSubscription,
-  uploadListingImage.single("image"),
+  uploadPhotosAnnonce,
   updateListing
 );
 router.delete("/:id", authenticate, requireRole("MANAGER"), requireActiveSubscription, deleteListing);

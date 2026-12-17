@@ -494,6 +494,7 @@ export async function initDb() {
         rooms INTEGER,
         location TEXT NOT NULL,
         image_url TEXT,
+        additional_photos TEXT,
         contact_phone TEXT,
         contact_whatsapp TEXT,
         contact_email TEXT,
@@ -1147,6 +1148,7 @@ export async function initDb() {
     await ajouterColonne("tenants", "civility", sql`ALTER TABLE tenants ADD COLUMN IF NOT EXISTS civility TEXT`);
     await ajouterColonne("notification_vues", "read_at", sql`ALTER TABLE notification_vues ADD COLUMN IF NOT EXISTS read_at TIMESTAMP`);
     await ajouterColonne("listings", "hidden_by_admin_at", sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS hidden_by_admin_at TIMESTAMP`);
+    await ajouterColonne("listings", "additional_photos", sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS additional_photos TEXT`);
     await ajouterColonne("listings", "moderation_reason", sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS moderation_reason TEXT`);
     await ajouterColonne("suggestions", "status", sql`ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'NEW'`);
     await ajouterColonne("suggestions", "admin_note", sql`ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS admin_note TEXT`);

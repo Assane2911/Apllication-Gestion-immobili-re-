@@ -379,7 +379,9 @@ export const listings = pgTable(
     surface: doublePrecision("surface"),
     rooms: integer("rooms"),
     location: text("location").notNull(),
+    // Photo principale ; les photos 2 à 5 sont dans `additionalPhotos` (voir utils/photosAnnonce.ts).
     imageUrl: text("image_url"),
+    additionalPhotos: text("additional_photos"), // tableau JSON d'adresses
     contactPhone: text("contact_phone"),
     contactWhatsapp: text("contact_whatsapp"),
     contactEmail: text("contact_email"),

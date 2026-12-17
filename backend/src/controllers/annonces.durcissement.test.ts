@@ -94,7 +94,7 @@ describe("Annonces — un texte fait d'espaces n'est pas un texte", () => {
   it("le titre d'une annonce valide est enregistré sans espaces autour", async () => {
     const { h } = await agence();
 
-    const res = await request(app).post("/api/listings").set(h).field("title", "  Terrain à Saly  ").field("description", "Beau terrain viabilisé").field("price", "10").field("location", "Saly");
+    const res = await request(app).post("/api/listings").set(h).field("title", "  Terrain à Saly  ").field("description", "Beau terrain viabilisé").field("price", "10").field("location", "Saly").field("status", "DRAFT");
 
     expect(res.status).toBe(201);
     expect(res.body.title).toBe("Terrain à Saly");
