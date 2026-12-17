@@ -1,9 +1,9 @@
 import { Check, ExternalLink, Link2, Megaphone, MapPin, Pencil, Trash2, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { api, apiErrorMessage, DELAI_UPLOAD_MS, fileUrl, isRequestCancelled, liste, MAX_UPLOAD_SIZE_MB } from "../../api/client";
-import { preparerPhoto } from "../../utils/fichiers";
+import { api, apiErrorMessage, DELAI_UPLOAD_MS, fileUrl, isRequestCancelled, liste } from "../../api/client";
+import ChampPhotosAnnonce from "../../components/ChampPhotosAnnonce";
 import BandeauChiffres from "../../components/BandeauChiffres";
 import BarreListe from "../../components/BarreListe";
 import SectionReglage from "../../components/SectionReglage";
@@ -61,7 +61,9 @@ export default function ListingsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Listing | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [image, setImage] = useState<File | null>(null);
+  // Photos : celles déjà enregistrées qu'on garde (dans l'ordre, la première est la principale), puis les nouvelles à envoyer.
+  const [photosConservees, setPhotosConservees] = useState<string[]>([]);
+  const [nouvellesPhotos, setNouvellesPhotos] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -73,16 +75,6 @@ export default function ListingsPage() {
   const [tri, setTri] = useState<CritereTriAnnonce>("recent");
   const [lienCopie, setLienCopie] = useState<string | null>(null);
   const [publicationId, setPublicationId] = useState<string | null>(null);
-
-  // Aperçu de l'image choisie, avant l'envoi. Absent là où le navigateur ne sait pas fabriquer l'adresse.
-  const apercu = useMemo(() => {
-    if (!image || typeof URL.createObjectURL !== "function") return null;
-    return URL.createObjectURL(image);
-  }, [image]);
-  useEffect(() => {
-    if (!apercu) return;
-    return () => URL.revokeObjectURL(apercu);
-  }, [apercu]);
 
   function load(signal?: AbortSignal) {
     api
@@ -127,7 +119,8 @@ export default function ListingsPage() {
   function openCreate() {
     setEditing(null);
     setForm(emptyForm);
-    setImage(null);
+    setPhotosConservees([]);
+    setNouvellesPhotos([]);
     setShowForm(true);
   }
 
@@ -150,22 +143,9 @@ export default function ListingsPage() {
       status: listing.status,
       featured: listing.featured,
     });
-    setImage(null);
+    setPhotosConservees(listing.photos ?? (listing.imageUrl ? [listing.imageUrl] : []));
+    setNouvellesPhotos([]);
     setShowForm(true);
-  }
-
-  // Même règle que pour les biens : photo réduite avant l'envoi, ou refus immédiat et lisible.
-  async function choisirImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const brut = e.target.files?.[0] ?? null;
-    const prete = brut ? await preparerPhoto(brut) : null;
-    if (brut && !prete) {
-      e.target.value = "";
-      setImage(null);
-      setError(t("common.errors.fileTooLarge", { maxMb: MAX_UPLOAD_SIZE_MB }));
-      return;
-    }
-    setError(null);
-    setImage(prete);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -192,7 +172,9 @@ export default function ListingsPage() {
       if (form.contactPhone) data.append("contactPhone", form.contactPhone);
       if (form.contactWhatsapp) data.append("contactWhatsapp", form.contactWhatsapp);
       if (form.contactEmail) data.append("contactEmail", form.contactEmail);
-      if (image) data.append("image", image);
+      // `keep` : les photos déjà enregistrées qu'on garde, dans l'ordre voulu ; toute autre est retirée par le serveur.
+      if (editing) data.append("keep", JSON.stringify(photosConservees));
+      for (const photo of nouvellesPhotos) data.append("photos", photo);
 
       if (editing) {
         await api.put(`/listings/${editing.id}`, data, { timeout: DELAI_UPLOAD_MS });
@@ -230,6 +212,12 @@ export default function ListingsPage() {
 
   /** Passe une annonce en ligne d'un clic, sans rouvrir tout le formulaire : seul le statut part au serveur. */
   async function publier(listing: Listing) {
+    // Une annonce publiée porte au moins une photo : sans, le serveur refuserait. On ouvre le formulaire pour en ajouter une.
+    if ((listing.photos?.length ?? (listing.imageUrl ? 1 : 0)) === 0) {
+      openEdit(listing);
+      setError(t("common.serverErrors.LISTING_PHOTO_REQUIRED"));
+      return;
+    }
     setPublicationId(listing.id);
     try {
       const data = new FormData();
@@ -379,18 +367,16 @@ export default function ListingsPage() {
               <label htmlFor="listing-contactEmail" className={LIBELLE}>{t("manager.listings.fields.contactEmail")}</label>
               <input id="listing-contactEmail" type="email" maxLength={254} value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} className={CHAMP} />
             </div>
-            <div>
-              <label htmlFor="listing-image" className={LIBELLE}>{t("manager.listings.fields.image")}</label>
-              <input id="listing-image" type="file" accept="image/*" onChange={(e) => void choisirImage(e)} className="w-full text-sm text-slate-700" />
-              {(apercu || editing?.imageUrl) && (
-                <figure className="mt-2 flex items-end gap-3">
-                  <img src={apercu ?? fileUrl(editing?.imageUrl) ?? undefined} alt="" className="h-16 w-24 border border-slate-300 object-cover" />
-                  <figcaption className="font-mono text-[10px] uppercase tracking-wider text-slate-600">
-                    {apercu ? t("manager.listings.form.imagePreview") : t("manager.listings.form.currentImage")}
-                  </figcaption>
-                </figure>
-              )}
-            </div>
+            <ChampPhotosAnnonce
+              conservees={photosConservees}
+              nouvelles={nouvellesPhotos}
+              onChange={(conservees, nouvelles) => {
+                setPhotosConservees(conservees);
+                setNouvellesPhotos(nouvelles);
+              }}
+              onErreur={setError}
+              disabled={saving}
+            />
             <div className="flex items-center gap-2 pt-6">
               <input id="listing-featured" type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="size-4 cursor-pointer accent-orange-700" />
               <label htmlFor="listing-featured" className="text-sm font-medium text-slate-700">{t("manager.listings.fields.featured")}</label>

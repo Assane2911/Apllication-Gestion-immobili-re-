@@ -166,9 +166,57 @@ describe("ListingsPage (manager)", () => {
     expect(entries.country).toBe("CI");
     expect(entries.featured).toBe("true");
     expect(entries.description).toBe("Studio calme et sécurisé.");
-    expect((entries.image as File).name).toBe("photo.jpg");
+    expect((entries.photos as File).name).toBe("photo.jpg");
+    // Une création n'a aucune photo existante à conserver : pas de « keep ».
+    expect(entries).not.toHaveProperty("keep");
 
     await waitFor(() => expect(screen.queryByRole("button", { name: "Enregistrer" })).not.toBeInTheDocument());
+  });
+
+  it("« Publier » sur un brouillon sans photo ouvre le formulaire avec le message, sans appeler le serveur ; avec une photo, il publie", async () => {
+    const user = userEvent.setup();
+    mockedApi.get.mockResolvedValueOnce(
+      paginated([
+        listing({ id: "sans", title: "Brouillon sans photo", status: "DRAFT", photos: [] }),
+        listing({ id: "avec", title: "Brouillon avec photo", status: "DRAFT", imageUrl: "http://s.test/a.jpg", photos: ["http://s.test/a.jpg"] }),
+      ])
+    );
+    mockedApi.put.mockResolvedValue({ data: {} });
+    mockedApi.get.mockResolvedValue(paginated([]));
+
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Publier" })).toHaveLength(2));
+    const [publierSans, publierAvec] = screen.getAllByRole("button", { name: "Publier" });
+
+    await user.click(publierSans);
+    expect(mockedApi.put).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Ajoutez au moins une photo pour publier l'annonce");
+
+    await user.click(publierAvec);
+    await waitFor(() => expect(mockedApi.put).toHaveBeenCalledTimes(1));
+    expect(mockedApi.put.mock.calls[0][0]).toBe("/listings/avec");
+  });
+
+  it("modifie les photos : retirer une photo et en mettre une autre en principale envoie `keep` dans le nouvel ordre", async () => {
+    const user = userEvent.setup();
+    const photos = ["http://s.test/a.jpg", "http://s.test/b.jpg", "http://s.test/c.jpg"];
+    mockedApi.get.mockResolvedValueOnce(paginated([listing({ id: "list-1", imageUrl: photos[0], photos })]));
+    mockedApi.put.mockResolvedValueOnce({ data: {} });
+    mockedApi.get.mockResolvedValueOnce(paginated([listing({ id: "list-1" })]));
+
+    renderPage();
+    await waitFor(() => expect(screen.getAllByText("Appartement 2 pièces vue mer").length).toBeGreaterThan(0));
+    await user.click(screen.getByRole("button", { name: /Modifier/ }));
+
+    expect(screen.getAllByRole("img", { name: /Photo \d sur 3/ })).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Retirer la photo 2" }));
+    await user.click(screen.getByRole("button", { name: "Mettre en principale" }));
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(mockedApi.put).toHaveBeenCalledTimes(1));
+    const entries = formDataEntries(mockedApi.put.mock.calls[0][1] as FormData);
+    expect(JSON.parse(entries.keep as string)).toEqual([photos[2], photos[0]]);
+    expect(entries).not.toHaveProperty("photos");
   });
 
   it("modifie une annonce existante : pré-remplit le formulaire et envoie une requête PUT", async () => {
@@ -247,7 +295,7 @@ describe("ListingsPage (manager) — annonce masquée par l'administration", () 
   describe("synthèse, recherche, partage et publication", () => {
     const parc = () => [
       listing({ id: "a", title: "Villa Baobab", price: 900, status: "PUBLISHED", featured: true }),
-      listing({ id: "b", title: "Studio Plateau", price: 300, status: "DRAFT" }),
+      listing({ id: "b", title: "Studio Plateau", price: 300, status: "DRAFT", imageUrl: "http://s.test/a.jpg", photos: ["http://s.test/a.jpg"] }),
       listing({ id: "c", title: "Atelier Mermoz", price: 600, status: "PUBLISHED", hiddenByAdminAt: "2026-10-01T00:00:00.000Z", moderationReason: "Prix trompeur." }),
       listing({ id: "d", title: "Loft Sacré-Cœur", price: 700, status: "ARCHIVED", location: "Sacré-Cœur, Dakar" }),
     ];
