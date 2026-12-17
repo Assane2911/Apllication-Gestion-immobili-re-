@@ -3,6 +3,7 @@ import { db, Transaction } from "../db/client";
 import { agencySettings, contracts, invoices, issueReports, leaseNotices, listings, messages, owners, ownerMessages, platformSubscriptions, properties, storedDocuments, suggestions, tenants, users } from "../db/schema";
 import { cancelStripeSubscriptionNow } from "./payment.service";
 import { deleteStorageObjectBestEffort } from "./storage.service";
+import { photosDeLAnnonce } from "../utils/photosAnnonce";
 
 const TAILLE_LOT_COMPTES = 1000;
 
@@ -88,7 +89,7 @@ export async function supprimerCompteGestionnaire(user: typeof users.$inferSelec
     // Idem pour la discussion avec les propriétaires (leurs lignes partent avec les fiches, par cascade).
     db.select({ audioPath: ownerMessages.audioPath }).from(ownerMessages).where(and(eq(ownerMessages.managerId, user.id), isNotNull(ownerMessages.audioPath))),
     db.select({ imageUrl: properties.imageUrl }).from(properties).where(eq(properties.managerId, user.id)),
-    db.select({ imageUrl: listings.imageUrl }).from(listings).where(eq(listings.managerId, user.id)),
+    db.select({ imageUrl: listings.imageUrl, additionalPhotos: listings.additionalPhotos }).from(listings).where(eq(listings.managerId, user.id)),
     db.select({ idDocument: tenants.idDocument }).from(tenants).where(eq(tenants.managerId, user.id)),
     db
       .select({ scannedContractUrl: contracts.scannedContractUrl })
@@ -199,7 +200,7 @@ export async function supprimerCompteGestionnaire(user: typeof users.$inferSelec
     reglagesAgence?.logoUrl,
     reglagesAgence?.stampOrSignatureUrl,
     ...managerProperties.map((p) => p.imageUrl),
-    ...managerListings.map((l) => l.imageUrl),
+    ...managerListings.flatMap((l) => photosDeLAnnonce(l)),
     ...managerTenants.map((t) => t.idDocument),
     ...managerContracts.map((c) => c.scannedContractUrl),
     ...managerDocuments.map((d: { filePath: string }) => d.filePath),

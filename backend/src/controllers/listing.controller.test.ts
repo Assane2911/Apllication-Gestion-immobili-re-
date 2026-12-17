@@ -251,14 +251,13 @@ describe("POST /api/listings — CRM gestionnaire", () => {
     const res = await request(app)
       .post("/api/listings")
       .set(authHeader(tokenFor(manager)))
-      .send({
-        title: "Appartement Plateau",
-        description: "3 pièces refait à neuf",
-        price: 800,
-        location: "Plateau, Dakar",
-        country: "SN",
-        type: "RENT",
-      });
+      .field("title", "Appartement Plateau")
+      .field("description", "3 pièces refait à neuf")
+      .field("price", "800")
+      .field("location", "Plateau, Dakar")
+      .field("country", "SN")
+      .field("type", "RENT")
+      .attach("photos", PNG_1X1, { filename: "p.png", contentType: "image/png" });
 
     expect(res.status).toBe(201);
     expect(res.body.managerId).toBe(manager.id);
@@ -273,7 +272,12 @@ describe("POST /api/listings — CRM gestionnaire", () => {
     const res = await request(app)
       .post("/api/listings")
       .set(authHeader(tokenFor(manager)))
-      .send({ title: "Studio Almadies", description: "Studio meublé", price: 300, location: "Almadies, Dakar", country: "sn" });
+      .field("title", "Studio Almadies")
+      .field("description", "Studio meublé")
+      .field("price", "300")
+      .field("location", "Almadies, Dakar")
+      .field("country", "sn")
+      .attach("photos", PNG_1X1, { filename: "p.png", contentType: "image/png" });
     expect(res.status).toBe(201);
     expect(res.body.country).toBe("SN");
 

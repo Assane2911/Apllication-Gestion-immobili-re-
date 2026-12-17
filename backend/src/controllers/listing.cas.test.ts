@@ -44,7 +44,8 @@ async function demande(listingId: string, managerId: string, overrides: Partial<
 }
 const trace = async (action: string) => (await testDb.select().from(activityLogs).where(eq(activityLogs.action, action)))[0];
 
-const corpsAnnonce = (extra: Record<string, unknown> = {}) => ({ title: "Villa Ngor", description: "Belle villa", price: 100, location: "Ngor, Dakar", ...extra });
+// En brouillon par défaut : ces cas vérifient autre chose que la photo, que seule une annonce PUBLIÉE doit avoir.
+const corpsAnnonce = (extra: Record<string, unknown> = {}) => ({ title: "Villa Ngor", description: "Belle villa", price: 100, location: "Ngor, Dakar", status: "DRAFT", ...extra });
 const creer = (h: Record<string, string>, corps: Record<string, unknown>) => request(app).post("/api/listings").set(h).send(corps);
 const corpsDemande = (extra: Record<string, unknown> = {}) => ({ prospectName: "Awa Sow", prospectEmail: "awa@test.local", prospectPhone: "+221771234567", ...extra });
 const envoyerDemande = (listingId: string, corps: Record<string, unknown>) => request(app).post(`/api/listings/public/${listingId}/leads`).send(corps);
@@ -61,7 +62,9 @@ describe("énumérations et booléens d'une annonce", () => {
 
   it.each(["PUBLISHED", "DRAFT", "ARCHIVED"])("accepte le statut %s", async (status) => {
     const h = authHeader(tokenFor(await createManager()));
-    const res = await creer(h, corpsAnnonce({ status }));
+    // Une annonce publiée porte au moins une photo ; les deux autres statuts n'en demandent pas.
+    const envoi = request(app).post("/api/listings").set(h).field("title", "Villa Ngor").field("description", "Belle villa").field("price", "100").field("location", "Ngor, Dakar").field("status", status);
+    const res = await (status === "PUBLISHED" ? envoi.attach("photos", PNG_1X1, { filename: "p.png", contentType: "image/png" }) : envoi);
     expect(res.status).toBe(201);
     expect(res.body.status).toBe(status);
   });

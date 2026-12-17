@@ -14,7 +14,8 @@ vi.mock("../services/storage.service", () => ({
  * Une annonce est lue par des visiteurs sans compte : un prix infini, un titre de plusieurs mégaoctets
  * ou un nombre de pièces absurde ne doivent jamais y arriver.
  */
-const base = { title: "Appartement Plateau", description: "3 pièces refait à neuf", price: 800, location: "Plateau, Dakar", country: "SN", type: "RENT" };
+// En brouillon : ces cas portent sur les bornes de saisie, pas sur la photo qu'exige une annonce publiée.
+const base = { title: "Appartement Plateau", description: "3 pièces refait à neuf", price: 800, location: "Plateau, Dakar", country: "SN", type: "RENT", status: "DRAFT" };
 
 describe("POST /api/listings — bornes de saisie", () => {
   it.each([

@@ -727,7 +727,10 @@ export interface Listing {
   surface?: number | null;
   rooms?: number | null;
   location: string;
+  /** Photo principale (la première de `photos`). */
   imageUrl?: string | null;
+  /** De 1 à 5 photos, la principale d'abord ; vide pour un brouillon sans photo. Absent d'un favori enregistré avant ce champ. */
+  photos?: string[];
   contactPhone?: string | null;
   contactWhatsapp?: string | null;
   contactEmail?: string | null;
