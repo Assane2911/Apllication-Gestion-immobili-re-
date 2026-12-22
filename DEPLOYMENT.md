@@ -49,8 +49,8 @@ Une fois à l'aise avec le code (ou après d'éventuels ajustements faits dans A
 
 | Nom du bucket | Public ? | Contenu |
 |---|---|---|
-| `public-uploads` | ✅ Oui (cochez "Public bucket") | Photos des biens, photos d'incidents |
-| `private-uploads` | ❌ Non (laissez privé) | Pièces d'identité des locataires |
+| `public-uploads` | ✅ Oui (cochez "Public bucket") | Photos des biens et des annonces, logo et tampon de l'agence |
+| `private-uploads` | ❌ Non (laissez privé) | Pièces d'identité, photos d'incidents, documents, pièces des contrats, messages vocaux |
 
 Aucune policy RLS supplémentaire n'est nécessaire : le backend utilise exclusivement la clé `service_role`, qui contourne les policies. Les fichiers du bucket privé ne sont jamais accessibles directement — le backend génère une URL signée à durée limitée à la demande (voir `GET /api/tenants/:id/id-document-url`).
 
@@ -132,7 +132,7 @@ Retournez dans les variables d'environnement du **projet backend** sur Vercel et
   ```bash
   curl -H "Authorization: Bearer VOTRE_CRON_SECRET" https://votre-backend.vercel.app/api/cron/daily
   ```
-- Vérifiez dans Supabase → Storage que les fichiers uploadés (image d'un bien, photo d'incident) apparaissent bien dans `public-uploads`.
+- Vérifiez dans Supabase → Storage que l'image d'un bien arrive dans `public-uploads`, et qu'une photo d'incident arrive dans `private-uploads`.
 
 ---
 
@@ -173,8 +173,8 @@ La liste de référence, avec tous les commentaires, reste `backend/.env.example
 |---|---|---|
 | `SUPABASE_URL` | adresse du projet Supabase | **obligatoire** |
 | `SUPABASE_SERVICE_ROLE_KEY` | clé `service_role`, utilisée par le backend seul | **obligatoire**, sensible, jamais côté frontend |
-| `SUPABASE_PUBLIC_BUCKET` | bucket public (photos de biens, d'incidents) | `public-uploads` |
-| `SUPABASE_PRIVATE_BUCKET` | bucket privé (pièces d'identité) | `private-uploads` |
+| `SUPABASE_PUBLIC_BUCKET` | bucket public (photos de biens et d'annonces, logo et tampon de l'agence) | `public-uploads` |
+| `SUPABASE_PRIVATE_BUCKET` | bucket privé (pièces d'identité, photos d'incidents, documents, messages vocaux) | `private-uploads` |
 
 ### Authentification et sécurité
 
@@ -315,7 +315,7 @@ Le secret TOTP de chaque compte (`users.totp_secret`) est chiffré en base (AES-
 
 1. Générez la clé : `openssl rand -base64 32`. Sous Windows PowerShell, où `openssl` n'existe pas : `$o = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($o); [Convert]::ToBase64String($o)` (une ligne de 44 caractères terminée par `=`).
 2. Ajoutez-la dans Vercel (Settings → Environment Variables), nom `TOTP_ENCRYPTION_KEY`, **type « sensitive »**, pour Production, puis redéployez.
-3. **Conservez-la dans un gestionnaire de mots de passe, hors de GitHub.** Elle est distincte de `JWT_SECRET` : changer l'un ne rend pas l'autre illisible. Sans la clé, un secret chiffré est irrécupérable : il faut alors remettre à zéro la double authentification du compte dans la base (`totp_secret`, `totp_enabled_at` et `totp_backup_codes_hash` à `NULL`), puis la reconfigurer.
+3. **Conservez-la dans un gestionnaire de mots de passe, hors de GitHub.** Elle est distincte de `JWT_SECRET` : changer l'un ne rend pas l'autre illisible. Sans la clé, un secret chiffré est irrécupérable : il faut alors remettre à zéro la double authentification du compte dans la base (`totp_secret`, `totp_enabled_at`, `totp_backup_codes_hash` et `totp_last_used_step` à `NULL`, `token_version` augmenté de 1), puis la reconfigurer.
 
 ### Remplacer la clé (clé perdue, ou soupçon de fuite)
 
@@ -350,7 +350,7 @@ Le schéma de production évolue par ajouts, au démarrage (`initDb`). Retirer u
 3. vérifier la fraîcheur de la dernière sauvegarde (voir ci-dessous) : la suppression est irréversible ;
 4. jouer le script (il est idempotent et transactionnel).
 
-Premier cas : `migrations/2026-11-26-supprimer-iban-bic.sql` (colonnes `iban` et `bic` des tables `owners`, `agency_settings` et `platform_settings`, inutilisées depuis le retrait du virement bancaire).
+Premier cas, **déjà joué en production** : `migrations/2026-11-26-supprimer-iban-bic.sql` (colonnes `iban` et `bic` des tables `owners`, `agency_settings` et `platform_settings`, inutilisées depuis le retrait du virement bancaire).
 
 ## Sauvegarde et restauration
 
@@ -461,11 +461,11 @@ Se recréent sans perte de données : `JWT_SECRET` (tout le monde est simplement
 ### Reconstruire de zéro, dans l'ordre
 
 1. **Base** : nouveau projet Supabase (région `eu-west-3`, PostgreSQL 17), puis restauration de la dernière copie (section « Sauvegarde et restauration »).
-2. **Fichiers** : recréer les deux espaces de stockage `public-uploads` (public) et `private-uploads` (privé). Leur contenu n'est **pas** sauvegardé (voir « Ce que cette sauvegarde ne couvre pas ») : les pièces déposées sont à redemander.
+2. **Fichiers** : recréer les deux espaces de stockage `public-uploads` (public) et `private-uploads` (privé). Puis y remettre la dernière copie `sauvegarde-fichiers` (section « Restaurer les fichiers déposés »). Seuls les fichiers déposés depuis cette copie sont à redemander.
 3. **Backend (Vercel)** : toutes les variables de `backend/.env.example` (liste de référence, vérifiée par un test), puis `FRONTEND_URL` et `PUBLIC_BACKEND_URL`.
 4. **Frontend (Vercel)** : les variables de `frontend/.env.example` (au minimum `VITE_API_URL`).
 5. **Domaines et DNS** : `www.immoplatformpro.com` (frontend), `api.immoplatformpro.com` (backend), l'apex qui redirige vers `www`, et les enregistrements du courrier (SPF, DKIM, DMARC : voir « Délivrabilité des e-mails »). **Gardez une copie de la zone DNS** : sans elle, le courrier sort en courrier indésirable le temps de la reconstituer.
-6. **Services à repointer vers la nouvelle adresse du backend** : notifications de paiement (PayDunya, Stripe), webhook WhatsApp (Meta), origines et redirections autorisées de la connexion Google, `SENTRY_DSN`, et les trois sondes UptimeRobot.
+6. **Services à repointer vers la nouvelle adresse du backend** : notifications de paiement (PayDunya, Stripe), webhook WhatsApp (Meta), origines et redirections autorisées de la connexion Google, `SENTRY_DSN`, et les sondes UptimeRobot (site, `/api/health`, et `/api/health/ready` sur chacune des deux adresses du backend).
 7. **Vérifier** : `/api/health` et `/api/health/ready` répondent 200, une connexion fonctionne (gestionnaire, locataire, administrateur), puis lancer à la main la tâche quotidienne (`/api/cron/daily`, avec `CRON_SECRET`) et lire son bilan.
 
 ---
@@ -476,9 +476,9 @@ Se recréent sans perte de données : `JWT_SECRET` (tout le monde est simplement
 
 **Précédent (5 au 7 octobre 2026, 2 jours) :** la double authentification a ajouté `otplib`, qui tirait deux bibliothèques (`@scure/base`, `@noble/hashes`) passées à l'ESM pur ; sous Node 24 avec l'instrumentation Sentry, leur chargement échouait (`ERR_REQUIRE_ESM`) sur toutes les routes. La CI était verte : elle tourne sous Node 22, avec les dépendances de développement, par le chargeur de vitest. Le correctif fige ces versions (`overrides` de `backend/package.json`).
 
-**Que faire :** ouvrir le journal du déploiement dans Vercel, lire l'erreur de chargement (nom du module et code), puis annuler le dernier déploiement (« Instant Rollback ») pendant qu'on corrige.
+**Que faire :** revenir d'abord au dernier déploiement sain (« Instant Rollback »), puis lire l'erreur de chargement (nom du module et code) dans le journal du déploiement en cause, et corriger.
 
-**Ce que la CI vérifie maintenant :** le job « Backend — démarrage réel (Node 24) » compile le backend, retire les dépendances de développement, le démarre sous Node 24 avec Sentry actif et exige `/api/health` = 200 (`backend/scripts/verifier-demarrage.js`). Il attrape ce qui ne manque qu'en production, par exemple une dépendance de développement utilisée par l'application. **Il ne reproduit pas tout :** l'incident d'octobre dépendait du chargeur de Vercel lui-même et ne se reproduit pas en local. Après une mise à jour de dépendances, ouvrez aussi `/api/health` sur le déploiement de préversion de la PR avant de fusionner.
+**Ce que la CI vérifie maintenant :** le job « Backend — démarrage réel (Node 24) » compile le backend, retire les dépendances de développement, le démarre sous Node 24 avec Sentry actif et exige `/api/health` = 200 (`backend/scripts/verifier-demarrage.js`). Il attrape ce qui ne manque qu'en production, par exemple une dépendance de développement utilisée par l'application. **Il ne reproduit pas tout :** l'incident d'octobre dépendait du chargeur de Vercel lui-même et ne se reproduit pas en local. Après une mise à jour de dépendances, ouvrez aussi `/api/health/ready` sur l'aperçu Vercel de la PR avant de fusionner.
 
 **Le parcours complet d'une agence** est rejoué dans le même job (étape « Parcours complet d'une agence », `backend/scripts/verifier-parcours.js`), par de vraies requêtes HTTP sur ce backend compilé : inscription, lien de confirmation reçu par e-mail, connexion, création d'un bien, d'un locataire et d'un bail (la première facture naît), encaissement du loyer, quittance PDF envoyée au locataire, et une seconde agence qui ne voit rien de tout cela. La base est locale et **en mémoire** (variable `LOCAL_DB_MEMOIRE=1`, réservée à ce contrôle : vide à chaque lancement, rien n'est écrit sur le disque) et les e-mails sont interceptés, donc aucune donnée réelle n'est touchée. Si ce pas échoue, le message nomme l'étape qui a cassé ; en local : `cd backend && npm run build && node scripts/verifier-parcours.js`. Il ne remplace pas un essai sur le déploiement réel (paiement par carte, e-mails, Supabase), qui reste manuel.
 
@@ -517,8 +517,8 @@ Ne pas régler `max_pipeline: 0` sur `postgres-js` à la place : cela casse `sql
 ## Ce qui a changé dans le code pour cette cible de déploiement
 
 - **Base de données** : `better-sqlite3` → `postgres-js` + Drizzle en dialecte `postgresql` (`backend/src/db/`).
-- **Fichiers** : plus de disque local (`backend/uploads/` a été supprimé) — tout passe par `backend/src/services/storage.service.ts` vers Supabase Storage. Les pièces d'identité (bucket privé) sont servies via URL signée générée à la demande (`GET /api/tenants/:id/id-document-url`), jamais via un lien public permanent.
+- **Fichiers** : plus de disque local (`backend/uploads/` a été supprimé) — tout passe par `backend/src/services/storage.service.ts` vers Supabase Storage. Les fichiers du bucket privé (pièces d'identité, photos d'incidents, documents) sont servis via URL signée générée à la demande (par exemple `GET /api/tenants/:id/id-document-url`), jamais via un lien public permanent.
 - **Rappels planifiés** : `node-cron` reste actif en développement local (`ENABLE_INTERNAL_CRON=true`) mais est désactivé en production ; `backend/vercel.json` déclare deux Vercel Cron Jobs, protégés par le header `Authorization: Bearer $CRON_SECRET` que Vercel envoie automatiquement :
-  - `GET /api/cron/daily` (`0 8 * * *`) enchaîne les trois travaux quotidiens : rappel de fin de bail au gestionnaire, rappel « avant échéance » au locataire (avec passage en retard des factures dépassées), et génération des factures du mois suivie de l'avis d'échéance ;
-  - `GET /api/cron/rent-due-reminders` (`0 8 1 * *`) refait ce dernier travail le 1er du mois. Ce n'est plus son unique déclencheur : la route quotidienne le couvre aussi, pour qu'un échec ponctuel ne coûte pas un mois entier de facturation. Les deux ne font jamais double emploi — une facture déjà traitée porte son `reminderSentAt`.
+  - `GET /api/cron/daily` (`0 8 * * *`) enchaîne dix étapes, isolées les unes des autres : passage en retard des factures échues, purge des données périmées de la plateforme, rappels de fin de bail, rappels avant échéance, relances des impayés, facturation du mois et avis d'échéance, dépenses récurrentes, rappels d'assurance, documents arrivant à expiration, e-mails de fin d'essai ou d'abonnement ;
+  - `GET /api/cron/rent-due-reminders` (`0 8 1 * *`) refait la facturation du mois et l'avis d'échéance le 1er du mois. Ce n'est plus son unique déclencheur : la route quotidienne le couvre aussi, pour qu'un échec ponctuel ne coûte pas un mois entier de facturation. Les deux ne font jamais double emploi — une facture déjà traitée porte son `reminderSentAt`.
 - **Frontend** : `frontend/vercel.json` porte quatre réglages : (1) une règle de réécriture pour que le routage côté client (React Router) fonctionne aussi sur un rechargement de page ou un lien direct (ex: `/portail/paiements`) ; (2) une réécriture de `/sitemap-annonces.xml` vers le plan de site des annonces publiques que sert le backend (`api.immoplatformpro.com/api/listings/public/sitemap.xml`) ; (3) des en-têtes de sécurité sur toutes les pages : `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, et la politique de sécurité de contenu, en deux versions : `Content-Security-Policy` est appliquée (scripts, objets, formulaires, cadres), `Content-Security-Policy-Report-Only` observe le reste et envoie les violations au backend (`/api/csp-report`) ; (4) un cache d'un an, `immutable`, sur les fichiers de `/assets/`, dont le nom change à chaque construction. Si le backend change d'adresse, mettez à jour celle de la réécriture du plan de site, ainsi que `report-uri` et `connect-src` dans la politique de sécurité.

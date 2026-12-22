@@ -69,8 +69,9 @@ Les sources sont dans [`exemple-immoplatform/sources/`](exemple-immoplatform/sou
 ## 4 et 5. Voix off et musique
 
 - **Clipchamp → Synthèse vocale** : Français (France), **Denise**, Advanced → émotion
-  **Gaieté**, rythme ×1,1 à ×1,2. Coller tout le texte, une phrase par ligne, avec une pause
-  de 0,5 s entre les phrases (bouton « Ajouter une pause »). Exporter.
+  **Gaieté**, rythme ×1,1. Coller tout le texte, une phrase par ligne, avec une pause
+  de 0,5 s entre les phrases (bouton « Ajouter une pause ») : ajoutée au silence naturel de fin
+  de phrase, elle donne les 0,7 s attendus au calage (étape 6). Exporter.
 - **Musique** : Pixabay Music, rechercher « upbeat corporate » ou « advertising ». Vérifier la
   licence (usage publicitaire, sans attribution).
 
