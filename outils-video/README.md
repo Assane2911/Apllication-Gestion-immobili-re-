@@ -1,11 +1,14 @@
 # Méthode de montage vidéo ImmoPlatform Pro
 
-La méthode qui a servi à produire les vidéos de présentation d'ImmoPlatform Pro
-(dossier [`videos/`](../videos)), gardée pour les prochains montages : nouvelles
-fonctionnalités, campagnes, tutoriels, autres produits.
-
-Le principe : **la vidéo est une page web animée**, dessinée scène par scène, calée sur une
+Méthode des vidéos du dossier [`videos/`](../videos), à reprendre pour les prochaines. Le principe : **la vidéo est une page web animée**, dessinée scène par scène, calée sur une
 **voix off réelle**, puis **exportée image par image** en MP4 (Full HD, 4K, carré).
+
+## Prérequis
+
+- Node.js et **Playwright** avec Chromium (`require('playwright')`)
+- **ffmpeg** et **ffprobe**
+- Python 3
+- Réseau : Google Fonts ; pour Canva, `media.canva.com` et `export-download.canva.com`
 
 ## Vue d'ensemble
 
@@ -28,9 +31,9 @@ Le principe : **la vidéo est une page web animée**, dessinée scène par scèn
   (« Vos loyers, encore sur un cahier ? »), puis **la révélation** du produit, puis une
   scène par fonctionnalité, une scène **confiance**, et l'**appel à l'action** final
   (« Essai gratuit 15 jours »).
-- N'utiliser que des fonctionnalités réelles (vérifier dans le README de l'application et
-  dans `frontend/src/i18n/locales/zones/fr/landing.ts`). Ne jamais inventer de chiffres
-  clients ni de témoignages ; les montants affichés sont des exemples.
+- **Rien d'inventé** : seulement des fonctionnalités réelles (vérifier dans le README de l'application et
+  dans `frontend/src/i18n/locales/zones/fr/landing.ts`). Aucun chiffre
+  client ni témoignage ; les montants affichés sont des exemples.
 - Écrire « Immo Platform Pro » (en deux mots) dans le texte de la voix, pour que la synthèse
   vocale prononce bien le nom. À l'écran, on garde « ImmoPlatform Pro ».
 
@@ -132,13 +135,6 @@ node scripts/rendre-cadre.js exemple-immoplatform/sources/cadre-carre-vertical.h
 
 Lancer **un export à la fois** (deux navigateurs en parallèle saturent la machine). Compter
 environ 3 à 4 minutes par vidéo en Full HD et une dizaine de minutes en 4K.
-
-## Prérequis
-
-- Node.js et **Playwright** avec Chromium (`require('playwright')`)
-- **ffmpeg** et **ffprobe**
-- Python 3
-- Réseau : Google Fonts ; pour Canva, `media.canva.com` et `export-download.canva.com`
 
 ## Contenu de l'exemple
 
