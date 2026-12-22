@@ -1,48 +1,59 @@
-# Gestion Immobilière
+# ImmoPlatform Pro
 
-Application complète de gestion immobilière (**ImmoPlatform Pro**) : tableau de bord, biens, locataires, contrats, paiements de loyer, rappels automatiques, espace propriétaire, et un portail locataire (signalement d'incidents avec photo, messagerie, quittances). Interface et e-mails en français, anglais, espagnol et portugais (fr, en, es, pt).
+Application complète de gestion immobilière : biens, locataires, baux, loyers, relances, comptes-rendus aux propriétaires, et un espace pour chaque locataire et chaque propriétaire. Interface et e-mails en français, anglais, espagnol et portugais (fr, en, es, pt).
+
+| Besoin | Où |
+|---|---|
+| Lancer le projet sur son ordinateur | [Démarrage rapide](#démarrage-rapide-développement-local) |
+| Déployer, réparer, sauvegarder, trouver une variable | [`DEPLOYMENT.md`](./DEPLOYMENT.md) |
+| Travailler sur le dépôt avec Claude | [`CLAUDE.md`](./CLAUDE.md) |
+| Simuler la charge | [`backend/scripts/charge/`](./backend/scripts/charge/README.md) |
+| Produire une vidéo | [`outils-video/`](./outils-video/README.md) |
 
 ## Stack technique
 
-- **Backend** : Node.js, Express, TypeScript, [Drizzle ORM](https://orm.drizzle.team/) + PostgreSQL (Supabase), JWT, Multer + Supabase Storage (fichiers), Nodemailer (e-mails), WhatsApp (API Meta Cloud), Sentry (suivi d'erreurs), node-cron en local / Vercel Cron Jobs en production, Vitest (tests, sur une base PostgreSQL en mémoire).
-- **Frontend** : React + Vite (TypeScript), React Router, Tailwind CSS, Recharts, Axios, i18next, Sentry, Vitest.
-- **Déploiement** : Vercel (frontend + backend), Supabase (base de données Postgres + stockage de fichiers), UptimeRobot et Sentry (surveillance). Voir [`DEPLOYMENT.md`](./DEPLOYMENT.md) pour le guide complet, y compris comment relire le projet dans Google Antigravity avant de le déployer.
+- **Backend** : Node.js, Express, TypeScript, [Drizzle ORM](https://orm.drizzle.team/), PostgreSQL et Storage (Supabase), JWT, Nodemailer, WhatsApp (API Meta Cloud), Sentry, Vitest (base PostgreSQL en mémoire).
+- **Frontend** : React, Vite, TypeScript, React Router, Tailwind CSS, Recharts, Axios, i18next, Sentry, Vitest.
+- **Hébergement** : Vercel (deux projets : `backend` et `frontend`), Supabase, UptimeRobot et Sentry pour la surveillance.
 
 ## Fonctionnalités
 
 ### Espace gestionnaire
 
-- **Tableau de bord** : nombre de biens, disponibilité, locataires, revenus mensuels, taux d'occupation, factures en retard, incidents ouverts, graphique des revenus sur 6 mois.
-- **Biens immobiliers** : ajout / modification / suppression avec image, surface, loyer, statut (disponible, occupé, maintenance).
-- **Locataires** : gestion des contacts (nom, téléphone, email, pièce d'identité) + création de l'accès au portail locataire.
-- **Contrats** : liaison bien ↔ locataire avec loyer, dépôt de garantie, dates, statut. Génère automatiquement les échéances de loyer mensuelles.
-- **Paiements de loyer** : suivi des mensualités par locataire, marquage manuel "réglée", historique par moyen de paiement.
-- **Tâche quotidienne** (08 h UTC sur Vercel) : passage en retard des factures échues, relances graduées des impayés, rappels « avant échéance » aux locataires, avis d'échéance et facturation du mois, fins de bail (14 jours avant par défaut, `CONTRACT_REMINDER_DAYS`), dépenses récurrentes, assurances, documents arrivant à échéance, e-mails de fin d'essai ou d'abonnement. Chaque envoi est protégé contre les doublons, et la tâche s'arrête d'elle-même avant la limite de durée de Vercel pour reprendre le lendemain (`CRON_BUDGET_SECONDS`).
-- **Incidents** : consultation de tous les signalements des locataires avec photo, changement de statut (ouvert / en cours / résolu / rejeté), note interne.
-
-### Aussi dans l'espace gestionnaire
-
-- **Propriétaires** : fiche, espace dédié, **compte-rendu de gestion** (CRG) mensuel dans la langue du propriétaire, reversements enregistrés et annoncés par e-mail, bilan fiscal.
-- **Impayés** : relances graduées par e-mail et WhatsApp, mise en demeure, garants et colocataires prévenus, paiements partiels, quittances et reçus.
-- **Baux** : colocation, garants, révision de loyer, avenants, état des lieux d'entrée et de sortie (avec **comparaison entrée/sortie** rappelée à la restitution du dépôt), congé et solde de tout compte, assurances, dépenses (dont récurrentes), prestataires.
-- **Agenda** : une seule vue des échéances à traiter (loyers, fins de bail, sorties, révisions, assurances, documents), le retard en tête. Un lien d'abonnement secret et révocable (iCal) les affiche aussi dans Google Agenda, Outlook ou l'iPhone ; seule son empreinte est gardée, et le flux répond 404 à tout lien inconnu, révoqué, d'une agence suspendue ou d'un abonnement échu.
-- **Documents** : diagnostics, attestations, pièces d'identité et justificatifs rangés par bien et par locataire (stockage privé, lien temporaire), avec date d'expiration signalée dans l'agenda et par un e-mail récapitulatif 30 jours avant (`DOCUMENT_REMINDER_DAYS`) ; effacés avec le bien, le locataire (anonymisation comprise) ou le compte.
+- **Tableau de bord** : biens, disponibilité, revenus du mois et des 6 derniers mois, taux d'occupation, factures en retard, incidents ouverts.
+- **Biens et locataires** : fiches, images, statut, pièces d'identité, accès au portail locataire.
+- **Baux** : échéances mensuelles créées automatiquement, colocation, garants, révision de loyer, avenants, état des lieux d'entrée et de sortie (avec **comparaison** rappelée à la restitution du dépôt), congé et solde de tout compte.
+- **Loyers et impayés** : suivi des mensualités, règlement enregistré à la main, paiements partiels, quittances et reçus, relances graduées par e-mail (WhatsApp à venir), mise en demeure, garants et colocataires prévenus.
+- **Propriétaires** : fiche, espace dédié, **compte-rendu de gestion** (CRG) mensuel dans la langue du propriétaire, reversements annoncés par e-mail, bilan fiscal.
+- **Dépenses, assurances, prestataires**, dont les dépenses récurrentes.
+- **Incidents** : signalements des locataires avec photo, statut, note interne.
+- **Agenda** : toutes les échéances à traiter, le retard en tête. Un lien iCal secret et révocable les affiche aussi dans Google Agenda, Outlook ou l'iPhone.
+- **Documents** : rangés par bien et par locataire dans un stockage privé, avec une alerte 30 jours avant l'expiration (`DOCUMENT_REMINDER_DAYS`) ; effacés avec le bien, le locataire ou le compte.
 - **Vitrine** : annonces publiques et demandes de visite reçues dans un CRM.
-- **Compte et sécurité** : double authentification (TOTP), connexion avec Google, collaborateurs avec rôles, journal d'activité, export et suppression de ses données (RGPD), abonnement (Stripe, PayDunya), notifications dans la langue de l'interface.
-- **Prise en main** : guide de démarrage dans l'espace gestionnaire, import de données, et **parrainage** (jours d'abonnement offerts au parrain quand son filleul confirme son adresse, dans la limite de 10 filleuls).
-- **Administration de la plateforme** : rôle `ADMIN` (double authentification obligatoire) : gestionnaires, abonnements, annonces, suggestions, paramètres dont la **maintenance** programmée, et journal d'audit.
+- **Compte et sécurité** : double authentification (TOTP), connexion avec Google, collaborateurs avec rôles, journal d'activité, export et suppression de ses données (RGPD), abonnement (Stripe, PayDunya).
+- **Prise en main** : guide de démarrage, import de données, **parrainage** (jours offerts au parrain, dans la limite de 10 filleuls).
 
-- **Espace propriétaire** : un agenda en lecture seule des échéances de ses seuls biens (fins de bail, départs annoncés, assurances), sans aucune donnée des locataires.
+### Tâche quotidienne
 
-### Site public
-
-- Page d'accueil, **vitrine** des annonces (avec leur plan de site pour les moteurs de recherche), inscription, connexion, mot de passe oublié, **pages légales** ; en français, anglais, espagnol et portugais.
+Chaque jour à 08 h UTC : factures passées en retard, relances, rappels avant échéance, avis d'échéance et facturation du mois, fins de bail (14 jours avant, `CONTRACT_REMINDER_DAYS`), dépenses récurrentes, assurances, documents, fins d'essai ou d'abonnement. Chaque envoi est protégé contre les doublons, et la tâche s'arrête avant la limite de durée de Vercel pour reprendre le lendemain (`CRON_BUDGET_SECONDS`).
 
 ### Portail locataire
 
-- Consultation du logement loué et du contrat en cours.
-- **Paiement des loyers en ligne** avec choix du moyen de paiement : carte bancaire (Stripe), PayDunya (Orange Money, Wave, Free Money, MTN...) sur le compte de l'agence, ou mode démo (paiement simulé, pratique pour tester). Le virement bancaire n'existe plus : une agence sans compte PayDunya enregistre le règlement à la main (espèces, chèque, Mobile Money).
-- **Signalement d'un problème** avec photo (prise directement depuis l'appareil sur mobile) et description ; le gestionnaire voit le signalement avec la photo dans son espace.
+- Logement, contrat en cours, quittances, messagerie.
+- **Paiement du loyer en ligne** par PayDunya (Orange Money, Wave, Free Money, MTN, carte…), sur le compte de l'agence si elle en a enregistré un.
+- **Signalement d'un problème** avec photo et description.
+
+### Espace propriétaire
+
+Comptes-rendus de ses biens, messagerie avec l'agence, et un agenda en lecture seule de leurs échéances (fins de bail, départs annoncés, assurances), sans aucune donnée des locataires.
+
+### Administration de la plateforme
+
+Rôle `ADMIN`, double authentification obligatoire : gestionnaires, abonnements, annonces, suggestions, **maintenance** programmée, journal d'audit.
+
+### Site public
+
+Page d'accueil, **vitrine** des annonces avec leur plan de site, inscription, connexion, mot de passe oublié, **pages légales**.
 
 ## Démarrage rapide (développement local)
 
@@ -84,15 +95,11 @@ Ouvrez http://localhost:5173 et connectez-vous avec l'un des comptes ci-dessus (
 
 ## Configuration
 
-La liste complète des variables d'environnement, rangées par thème, est dans [`DEPLOYMENT.md`](./DEPLOYMENT.md#référence-des-variables-denvironnement-par-thème) ; `backend/.env.example` et `frontend/.env.example` en sont la référence commentée (un test vérifie qu'elle suit le code).
+Toutes les variables, rangées par thème, sont dans [`DEPLOYMENT.md`](./DEPLOYMENT.md#référence-des-variables-denvironnement-par-thème) ; `backend/.env.example` et `frontend/.env.example` en sont la référence commentée.
 
 ### E-mails (SMTP)
 
-L'exemple ci-dessous utilise Gmail, pratique en local. **En production, avec un expéditeur en `@votre-domaine`, utilisez le SMTP de la messagerie de ce domaine** (par exemple Zoho), sans quoi SPF et DKIM ne correspondent pas et les messages risquent le courrier indésirable : voir [`DEPLOYMENT.md`](./DEPLOYMENT.md), « Délivrabilité des e-mails ».
-
-#### Exemple avec Gmail
-
-Dans `backend/.env` :
+Sans `SMTP_USER` ni `SMTP_APP_PASSWORD`, les e-mails sont seulement écrits dans la console : l'application reste utilisable. Pour envoyer depuis Gmail **en local**, dans `backend/.env` :
 
 ```
 SMTP_HOST=smtp.gmail.com
@@ -101,74 +108,65 @@ SMTP_SECURE=true
 SMTP_USER=votre-adresse@gmail.com
 SMTP_APP_PASSWORD=xxxxxxxxxxxxxxxx
 EMAIL_FROM="Gestion Immobilière <votre-adresse@gmail.com>"
-CONTRACT_REMINDER_DAYS=14
-REMINDER_CRON="0 8 * * *"
 ```
 
-Pour générer un mot de passe d'application Gmail :
-1. Activez la validation en 2 étapes sur le compte Google : https://myaccount.google.com/security
-2. Générez un mot de passe d'application : https://myaccount.google.com/apppasswords
-3. Collez-le dans `SMTP_APP_PASSWORD` (sans espaces).
-
-Tant que `SMTP_USER`/`SMTP_APP_PASSWORD` ne sont pas renseignés, les emails sont simplement journalisés dans la console (mode simulation) — l'application reste utilisable sans configuration email.
+`SMTP_APP_PASSWORD` est un mot de passe d'application (https://myaccount.google.com/apppasswords, validation en 2 étapes activée), sans espaces. **En production**, utilisez le SMTP de votre domaine : voir [Délivrabilité des e-mails](./DEPLOYMENT.md#délivrabilité-des-e-mails).
 
 ### Paiements
 
-Le module de paiement (`backend/src/services/payment.service.ts`) est conçu pour être branché facilement sur de vrais prestataires :
+Le code est dans `backend/src/services/payment.service.ts`. Deux circuits, jamais mélangés :
 
-- **Stripe** : renseignez `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`. La session de paiement (Checkout) est créée par l'API REST de Stripe, sans SDK ; la confirmation revient sur `POST /api/payments/stripe/webhook`, dont la signature est vérifiée et l'horodatage limité dans le temps (contre le rejeu). `STRIPE_CURRENCIES` liste les devises acceptées par carte (EUR par défaut).
-- **PayDunya** (Orange Money, Wave, Free Money, MTN, carte bancaire — agrégateur ouest-africain, https://paydunya.com) : créez un compte gratuit, récupérez vos clés dans **Compte → Clés API**, renseignez `PAYDUNYA_MASTER_KEY` / `PAYDUNYA_PRIVATE_KEY` / `PAYDUNYA_PUBLIC_KEY` / `PAYDUNYA_TOKEN`, et passez `PAYDUNYA_MODE=live` une fois prêt (par défaut `test` = bac à sable, aucun vrai paiement). Le locataire ou le gestionnaire est redirigé vers une page de paiement hébergée par PayDunya ; la confirmation revient ensuite via le webhook `POST /api/payments/paydunya/ipn` (`backend/src/controllers/paydunya.controller.ts`), authentifié par un hash SHA-512 de la master key, puis **reconfirmé directement auprès de PayDunya** (jamais sur la seule foi du corps reçu) — assurez-vous que `PUBLIC_BACKEND_URL` (ou `VERCEL_PROJECT_PRODUCTION_URL` sur Vercel) pointe bien vers une URL publique joignable par PayDunya.
-- **Les comptes Stripe et PayDunya de la plateforme ne servent qu'aux abonnements** des agences. Un loyer ne passe jamais par eux : il arriverait sur le compte de la plateforme avant d'être reversé à l'agence.
-- **Loyers payés en ligne, sur le compte de l'agence (PayDunya)** : chaque agence enregistre ses propres identifiants PayDunya dans *Paramètres de l'agence → Paiement du loyer en ligne* (réservé au propriétaire de l'agence). Le locataire paie alors par Mobile Money ou carte et l'argent arrive directement chez l'agence ; la confirmation revient sur `POST /api/payments/paydunya/ipn/agence/:managerId`, vérifiée avec les clés de cette agence et limitée à ses factures. Les identifiants sont chiffrés (AES-256-GCM) avec `PAYMENT_KEYS_ENCRYPTION_KEY` (32 octets en hexadécimal : `openssl rand -hex 32`) : **sans cette variable, la fonction reste fermée** et rien ne change pour les agences. Ne changez pas cette clé une fois des comptes enregistrés : les identifiants deviendraient illisibles et chaque agence devrait les ressaisir.
-- **`RENT_ONLINE_PAYMENTS`** ne concerne plus que Stripe (compte de la plateforme) : laissez `false`. PayDunya n'est jamais ouvert aux loyers via les clés de la plateforme.
-- **Plus de virement bancaire** : ni pour l'abonnement (carte via Stripe ; Mobile Money via PayDunya annoncé « bientôt disponible » tant que le compte marchand n'est pas approuvé), ni pour les loyers (le gestionnaire enregistre à la main un loyer reçu en espèces, par chèque ou par Mobile Money, onglet "Paiements" → "Marquer réglée"). Les colonnes `iban`/`bic` et la valeur `BANK_TRANSFER` de l'énumération restent en base, inutilisées : elles portent encore les anciens enregistrements et leur retrait demande une migration distincte.
-- **Mode démo** (`PAYMENTS_DEMO_MODE`) : les paiements sont simulés et confirmés instantanément, sans aucune vraie transaction — pratique pour tester tout le flux en local. Il est **actif par défaut en local** et **n'existe pas en production** (`NODE_ENV=production` ou Vercel) : `PAYMENTS_DEMO_MODE=true` y est ignoré et signalé au démarrage, car un abonnement s'activerait sans qu'un centime ne soit encaissé. Il court-circuite aussi Stripe et PayDunya, même si leurs clés sont configurées.
+| Circuit | Moyens | Compte qui reçoit l'argent |
+|---|---|---|
+| **Abonnement** de l'agence | Stripe (carte) ; PayDunya annoncé « bientôt disponible », tant que le compte marchand n'est pas approuvé | la plateforme |
+| **Loyer** payé en ligne | PayDunya (Mobile Money, carte) | l'agence, avec ses propres identifiants |
 
-### WhatsApp, connexion Google et suivi des erreurs
+- **Stripe** : `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`. Appels à l'API REST, sans SDK ; confirmation sur `POST /api/payments/stripe/webhook`, signature et horodatage vérifiés. `STRIPE_CURRENCIES` liste les devises acceptées (EUR par défaut).
+- **PayDunya** : `PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_PUBLIC_KEY`, `PAYDUNYA_TOKEN`, puis `PAYDUNYA_MODE=live` (par défaut `test`, sans vrai paiement). Confirmation sur `POST /api/payments/paydunya/ipn`, **revérifiée auprès de PayDunya** ; il faut donc une adresse publique (`PUBLIC_BACKEND_URL`, ou celle de Vercel).
+- **Loyers** : chaque agence saisit ses identifiants PayDunya dans *Paramètres de l'agence → Paiement du loyer en ligne*. Ils sont chiffrés avec `PAYMENT_KEYS_ENCRYPTION_KEY` (`openssl rand -hex 32`, **à ne plus changer ensuite**) ; sans cette variable, la fonction reste fermée. Confirmation sur `POST /api/payments/paydunya/ipn/agence/:managerId`, limitée aux factures de l'agence. `RENT_ONLINE_PAYMENTS` ne concerne que Stripe : laissez `false`.
+- **Règlement à la main** : espèces, chèque ou Mobile Money, onglet « Paiements » → « Marquer réglée ». Le virement bancaire n'est plus proposé ; la valeur `BANK_TRANSFER` ne reste en base que pour les anciens enregistrements.
+- **Mode démo** (`PAYMENTS_DEMO_MODE`) : paiements simulés, sans aucune vraie transaction, même si les clés Stripe ou PayDunya sont posées. Actif par défaut en local ; en production, `true` est ignoré et signalé au démarrage.
 
-- **WhatsApp** : les rappels de loyer partent aussi par WhatsApp (API Meta Cloud) quand `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID` sont renseignés, avec des modèles de message approuvés par Meta ; sans eux, l'envoi est simulé et rien ne part. **Canal pas encore ouvert aux clients** : l'ouverture est prévue avec les premiers clients payants (cible : environ 100) ; d'ici là, les textes de l'application annoncent WhatsApp comme « à venir » et seul l'e-mail est présenté comme disponible.
-- **Connexion avec Google** (gestionnaires) : `GOOGLE_CLIENT_ID` (backend) et `VITE_GOOGLE_CLIENT_ID` (frontend), identiques ; vides, la route et le bouton sont désactivés.
+### WhatsApp, connexion avec Google, suivi des erreurs
+
+- **WhatsApp** : **pas encore ouvert aux clients**, présenté partout comme « à venir ». Sans `META_WHATSAPP_ACCESS_TOKEN` et `META_WHATSAPP_PHONE_NUMBER_ID`, l'envoi est simulé et rien ne part.
+- **Connexion avec Google** (gestionnaires) : `GOOGLE_CLIENT_ID` (backend) et `VITE_GOOGLE_CLIENT_ID` (frontend), identiques ; vides, le bouton est masqué.
 - **Sentry** : `SENTRY_DSN` (backend) et `VITE_SENTRY_DSN` (frontend) ; vides, rien n'est envoyé.
 
-### Base de données et fichiers (Supabase)
+## Production
 
-- **Base de données** : PostgreSQL hébergé par Supabase. Utilisez la chaîne de connexion **Transaction pooler** (port 6543) — recommandée pour les environnements serverless comme Vercel (voir [`DEPLOYMENT.md`](./DEPLOYMENT.md)).
-- **Fichiers uploadés** (images de biens, photos d'incidents, pièces d'identité) : stockés sur Supabase Storage (`backend/src/services/storage.service.ts`), pas sur disque local — nécessaire car Vercel n'offre pas de disque persistant. Les pièces d'identité (sensibles) vivent dans un bucket privé et ne sont accessibles que via une URL signée à durée limitée, générée à la demande.
+Tout est dans [`DEPLOYMENT.md`](./DEPLOYMENT.md). L'essentiel :
 
-## Déploiement en production
-
-Guide complet, y compris la relecture du projet dans Google Antigravity, la création du projet Supabase, et le déploiement sur Vercel (frontend + backend, tâche planifiée incluse) : voir **[`DEPLOYMENT.md`](./DEPLOYMENT.md)**.
-
-En résumé :
-- Backend et frontend sont déployés comme **deux projets Vercel séparés** pointant vers le même dépôt (Root Directory `backend` et `frontend`).
-- Les tâches planifiées passent par **deux Vercel Cron Jobs** (`backend/vercel.json`) plutôt qu'un processus continu, puisque Vercel ne fait tourner que des fonctions à la demande : `/api/cron/daily` chaque jour à 08 h UTC, et `/api/cron/rent-due-reminders` le 1er du mois. Un signal de « battement de cœur » (`CRON_HEARTBEAT_URL`, vers un monitor Sentry ou UptimeRobot) prévient si la tâche quotidienne s'arrête.
-- Pensez à définir `FRONTEND_URL` (backend) et `VITE_API_URL` (frontend) vers les URLs publiques réelles une fois les deux projets déployés.
-- **Sauvegarde** : le plan gratuit de Supabase ne sauvegarde rien. Un workflow GitHub copie la base chaque jour (copie chiffrée, restaurée à blanc pour vérification) ; mise en place et restauration : `DEPLOYMENT.md`, « Sauvegarde et restauration ».
-- **Surveillance** : `/api/health` (la fonction démarre) et `/api/health/ready` (la base répond) pour les sondes UptimeRobot ; erreurs dans Sentry ; mise en place : `DEPLOYMENT.md`, « Surveillance de la disponibilité ».
-- **CI** (`.github/workflows/ci.yml`) : à chaque push et pull request, types du backend (variables et imports inutilisés interdits), tests du backend en trois tranches parallèles, démarrage réel du backend sous Node 24, puis types, tests, construction et analyse (oxlint) du frontend. `avis-securite.yml` contrôle chaque semaine les dépendances de production, `dependabot.yml` propose chaque lundi une pull request de mises à jour mineures et correctifs (jamais de version majeure), et `sauvegarde.yml` copie la base chaque jour.
+- **Deux projets Vercel** (`backend` et `frontend`) et une base Supabase, atteinte par le **Transaction pooler** (port 6543).
+- **Deux tâches planifiées** (`backend/vercel.json`) : `/api/cron/daily` chaque jour, `/api/cron/rent-due-reminders` le 1er du mois. `CRON_HEARTBEAT_URL` prévient si la tâche quotidienne s'arrête.
+- **Surveillance** : UptimeRobot sur `/api/health/ready`, erreurs dans Sentry.
+- **Sauvegarde** : `sauvegarde.yml` copie chaque jour la base et les fichiers, chiffrés, et vérifie que la copie se restaure. Le plan gratuit de Supabase ne sauvegarde rien.
+- **CI** (`ci.yml`), à chaque pull request : types, tests, démarrage réel sous Node 24, construction et analyse. `avis-securite.yml` contrôle chaque semaine les dépendances de production ; `dependabot.yml` propose chaque lundi les mises à jour mineures et correctifs, jamais une version majeure.
 
 ## Sécurité
 
-- Les mots de passe sont hashés avec bcrypt.
-- Les routes sont protégées par JWT et un contrôle de rôle (`MANAGER`, `TENANT`, `OWNER`, `ADMIN`), avec double authentification (TOTP) pour les gestionnaires qui l'activent, et **obligatoire** pour l'administration (récupération en cas de perte du téléphone : voir [`DEPLOYMENT.md`](./DEPLOYMENT.md#administrateur--retrouver-laccès-après-la-perte-du-téléphone)).
-- Un locataire ne peut voir/payer que ses propres factures et signaler des incidents que sur ses propres contrats.
-- Des limiteurs de débit protègent la connexion, la double authentification, les webhooks de paiement et le point de collecte des violations de la politique de sécurité ; le frontend envoie une politique de sécurité de contenu (`frontend/vercel.json`).
-- Les secrets de double authentification et les identifiants de paiement des agences sont **chiffrés en base** (AES-256-GCM).
-- Les dépendances de production sont contrôlées chaque semaine (`npm audit`, ticket ouvert automatiquement en cas d'avis ; `.github/workflows/avis-securite.yml`). L'avis qui visait `esbuild` (via `drizzle-kit`, un outil de développement) est réglé : sa version est figée par `overrides` dans `backend/package.json`.
+- Mots de passe hachés avec bcrypt ; routes protégées par JWT et contrôle de rôle (`MANAGER`, `TENANT`, `OWNER`, `ADMIN`).
+- Double authentification (TOTP) au choix pour les gestionnaires, **obligatoire** pour l'administration ([perte du téléphone](./DEPLOYMENT.md#administrateur--retrouver-laccès-après-la-perte-du-téléphone)).
+- Un locataire ne voit que ses propres factures et contrats ; une agence ne voit que ses données.
+- Secrets de double authentification et identifiants de paiement des agences **chiffrés en base** (AES-256-GCM).
+- Pièces d'identité, photos d'incidents et documents dans un bucket privé, ouverts par une URL signée à durée limitée.
+- Limiteurs de débit sur la connexion, la double authentification et les webhooks ; politique de sécurité de contenu (`frontend/vercel.json`).
 
 ## Performances
 
-Les écrans relus en boucle (menu, tableau de bord, agenda, cloche de notifications) ne ramènent que les colonnes dont ils se servent : les lignes entières de contrats, de biens ou de locataires portent des textes libres (clauses de bail, mentions, signatures) et pèsent des mégaoctets sur un grand portefeuille. Mesuré en local sur 500 biens et 12 000 factures : tableau de bord 350 → 80 ms, décompte de l'agenda 64 → 24 ms, avec des chiffres identiques. Deux tests de garde (`agenda.colonnes.test.ts`, `dashboard.colonnes.test.ts`) échouent dès qu'une de ces requêtes sélectionne de nouveau une ligne entière ; pour ajouter un champ à un de ces écrans, ajoutez-le à la sélection.
+Les écrans relus en boucle (menu, tableau de bord, agenda, notifications) ne lisent que les colonnes utiles : une ligne entière de contrat porte des textes qui pèsent des mégaoctets sur un grand portefeuille. Deux tests de garde (`agenda.colonnes.test.ts`, `dashboard.colonnes.test.ts`) échouent si une de ces requêtes relit une ligne entière ; pour ajouter un champ à un écran, ajoutez-le à la sélection.
 
 ## Structure du projet
 
 ```
 .
-├── README.md, DEPLOYMENT.md  # ce guide, et le guide de déploiement (Supabase, Vercel, surveillance, sauvegarde, reprise après sinistre)
+├── README.md, DEPLOYMENT.md  # ce guide, et le guide de déploiement et d'exploitation
+├── CLAUDE.md, .claude/skills/  # consignes du dépôt pour Claude (PR, vidéos)
 ├── .github/workflows/      # ci.yml (types, tests, construction), avis-securite.yml (hebdomadaire), sauvegarde.yml (nocturne)
 ├── .github/dependabot.yml  # mises à jour mineures et correctifs, chaque lundi (jamais de version majeure)
+├── outils-video/, videos/  # méthode et scripts de montage, vidéos produites
 ├── backend/
-│   ├── scripts/            # sauvegarde/ (sauvegarde chiffrée et restauration de la base), verifier-demarrage.js (démarrage réel pour la CI), verifier-parcours.js (parcours d'une agence, de l'inscription à la quittance, pour la CI)
+│   ├── scripts/            # sauvegarde/ (sauvegarde chiffrée et restauration de la base), verifier-demarrage.js (démarrage réel pour la CI), verifier-parcours.js (parcours d'une agence, de l'inscription à la quittance, pour la CI), charge/ (simulation de charge)
 │   ├── vercel.json         # deux Cron Jobs (/api/cron/daily, /api/cron/rent-due-reminders), région d'exécution, ignoreCommand
 │   └── src/
 │       ├── config/         # variables d'environnement, client Supabase (stockage), mode démo des paiements, clés de chiffrement
