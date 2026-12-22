@@ -5,40 +5,37 @@ description: Conventions du dépôt pour mener une pull request jusqu'à la fusi
 
 # Mener une pull request jusqu'à la fusion
 
-Ces conventions complètent la consigne permanente du propriétaire du dépôt (« fusionne la PR quand la CI est verte »). Elles
-ne donnent à personne le droit de fusionner : elles disent seulement quoi vérifier avant de le faire, quand c'est permis.
+Dit quoi vérifier avant de fusionner. L'autorisation de fusionner vient du propriétaire du dépôt (`CLAUDE.md`), pas d'ici.
 
 ## Toute PR
 
-1. Les 8 contrôles de la CI sont verts sur la dernière validation de la PR : Backend (types, types et tests, démarrage réel,
-   trois tranches de tests), Frontend (construction et tests), Vercel Preview Comments.
-2. Aucun conflit de fusion, aucun commentaire de relecture en attente.
-3. Une PR qui change le comportement de l'application dit, dans son texte, ce qui a été vérifié et ce qui ne l'a pas été.
+1. Les 8 contrôles sont verts sur le dernier commit : Backend (types, types et tests, démarrage réel, trois tranches de
+   tests), Frontend (construction et tests), Vercel Preview Comments.
+2. Aucun conflit, aucun commentaire de relecture en attente.
+3. Le texte de la PR dit ce qui a été vérifié et ce qui ne l'a pas été.
 
-## PR de dépendances (Dependabot ou autre) qui touche `backend/`
+## PR de dépendances
 
-Une CI verte ne suffit pas. Le 26 novembre 2026, la mise à jour de `pdfkit` en 0.21 (PR 534) passait toute la CI, puis a fait
-planter la fonction Vercel au démarrage de l'API (`ERR_REQUIRE_ESM` : la dépendance `fontkit` v3 n'est qu'un module ES). La
-cause n'apparaît pas dans la CI, qui démarre le serveur avec Node, pas avec l'environnement de Vercel. Avant de fusionner :
+**Une CI verte ne suffit pas** : elle démarre le serveur avec Node, pas avec le chargeur de Vercel. `pdfkit` 0.21 (PR 534)
+passait la CI et faisait planter l'API au démarrage (`ERR_REQUIRE_ESM`).
 
-1. **L'aperçu Vercel du backend de la PR est `READY`** (projet `prj_mc2Fc7yAAZjCkf2cd4zI3mToWnkq`, équipe
-   `team_y8ydHqxYj62oWBkMgkhx86Xi`). Un aperçu en échec, ou « Ignored » alors que le dossier `backend/` change, bloque la
-   fusion.
-2. **`/api/health/ready` de cet aperçu répond 200** (lecture de l'adresse de l'aperçu, pas de la production).
-3. **Aucune erreur d'exécution** n'est signalée sur cet aperçu.
-4. Si l'une de ces vérifications échoue : ne pas fusionner, dire laquelle a échoué, et ajouter la dépendance à la liste
-   `ignore` de `.github/dependabot.yml` avec la raison, si le problème vient de la version et non de la PR.
+**Si `backend/` change**, sur l'aperçu Vercel de la PR (projet `prj_mc2Fc7yAAZjCkf2cd4zI3mToWnkq`, équipe
+`team_y8ydHqxYj62oWBkMgkhx86Xi`) :
 
-Une dépendance qui change la façon dont un module est chargé (passage en module ES, nouvelle version majeure d'un paquet
-d'extensions, pilote de base de données, moteur de PDF) mérite une vérification supplémentaire : ouvrir la route qui s'en
-sert sur l'aperçu, pas seulement la route de santé.
+1. l'aperçu est `READY` : en échec, ou « Ignored » alors que `backend/` change, il bloque la fusion ;
+2. `/api/health/ready` de l'aperçu (pas de la production) répond 200 ;
+3. aucune erreur d'exécution n'est signalée ;
+4. si le chargement d'un module change (module ES, pilote de base, moteur de PDF), la route qui s'en sert répond aussi.
 
-## PR de dépendances qui touche seulement `frontend/`
+**Si seul `frontend/` change** : l'aperçu est `READY` et sa page d'accueil se charge.
 
-L'aperçu Vercel du frontend est `READY` et la page d'accueil de l'aperçu se charge. Les versions majeures ne sont jamais
-proposées par Dependabot : chacune est une migration à décider et à tester à part.
+**En cas d'échec** : ne pas fusionner, dire quelle vérification a échoué et, si la version est en cause, l'ajouter avec la
+raison à `ignore` dans `.github/dependabot.yml`. Une version majeure est toujours une migration à part.
 
-## Après la fusion d'une PR qui touche l'application
+## Après la fusion
 
-Vérifier le déploiement de production du commit de fusion : `READY`, alias `api.immoplatformpro.com` posé,
-`/api/health/ready` en 200, aucune erreur d'exécution. Puis réaligner la branche de travail sur `main`.
+1. Le déploiement de production du commit est `READY`, sans erreur d'exécution.
+2. Backend modifié : `https://api.immoplatformpro.com/api/health/ready` répond 200. Sinon, Vercel annule la construction du
+   backend, et c'est normal.
+3. Frontend modifié : la page d'accueil se charge.
+4. Réaligner la branche de travail sur `main`.
