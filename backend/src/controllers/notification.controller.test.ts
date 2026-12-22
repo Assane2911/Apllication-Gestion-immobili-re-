@@ -11,6 +11,7 @@ import {
   createTenant,
   createTenantPortalUser,
   createPortalUser,
+  finLointaine,
   tokenFor,
   tokenLocataire,
 } from "../test/authHelpers";
@@ -476,7 +477,7 @@ describe("POST /api/notifications/seen et /read — beaucoup de notifications", 
       .returning();
     const baux = await testDb
       .insert(contracts)
-      .values(biens.map((b: { id: string }, i: number) => ({ propertyId: b.id, tenantId: locataires[i].id, rent: 500, deposit: 1000, startDate: new Date(2026, 0, 1), endDate: new Date(2027, 0, 1) })))
+      .values(biens.map((b: { id: string }, i: number) => ({ propertyId: b.id, tenantId: locataires[i].id, rent: 500, deposit: 1000, startDate: new Date(2026, 0, 1), endDate: finLointaine() })))
       .returning();
     await testDb.insert(invoices).values(
       baux.map((bail: { id: string }, i: number) => ({

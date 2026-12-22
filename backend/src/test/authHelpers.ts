@@ -18,6 +18,13 @@ import {
 } from "../db/schema";
 
 /**
+ * Date de fin par défaut d'un bail ou d'une assurance de test : toujours à plus d'un an. Une date fixe (1er janvier 2027)
+ * a fait échouer 28 tests dès le 18 décembre 2026 : à moins de 14 jours de la fin, chaque bail de test déclenchait
+ * l'alerte « contrat se terminant » et faussait le compte des notifications.
+ */
+export const finLointaine = () => new Date(new Date().getFullYear() + 2, 0, 1);
+
+/**
  * Construit un buffer commençant par la vraie signature magique JPEG
  * (FF D8 FF), pour les tests d'upload : depuis le correctif de
  * middleware/upload.ts (vérification du contenu réel du fichier, pas
@@ -111,7 +118,7 @@ export async function createInsurancePolicy(propertyId: string, overrides: Parti
       propertyId,
       insurerName: "Assureur Test",
       policyNumber: "POL-TEST-001",
-      expiryDate: new Date(2027, 0, 1),
+      expiryDate: finLointaine(),
       ...overrides,
     })
     .returning();
@@ -237,7 +244,7 @@ export async function createContract(
       rent: 500,
       deposit: 1000,
       startDate: new Date(2026, 0, 1),
-      endDate: new Date(2027, 0, 1),
+      endDate: finLointaine(),
       ...overrides,
     })
     .returning();
