@@ -74,7 +74,7 @@ node scripts/charge/simuler.js --agences 500 --delai-smtp 1200 --parallele 10
 
 - Linux ou macOS (le script démarre un Postgres local ; sous Windows, utilisez WSL).
 - Postgres 15 ou plus (`apt install postgresql`, `brew install postgresql@16`) : les binaires sont cherchés automatiquement (`--pg-bin` ou `PG_BIN` sinon). Si vous lancez le script en tant que root, il utilise l'utilisateur système `postgres`.
-- Node 20 ou plus et les dépendances du backend (`npm ci`).
+- Node 22 (la version testée par la CI) et les dépendances du backend (`npm ci`).
 - Un port libre pour Postgres (5433, `--port-pg`) et les ports 4101 et suivants pour les instances.
 
 ## Limites à garder en tête
