@@ -130,6 +130,33 @@ describe("ListingsPage (manager)", () => {
     expect(devise.value).toBe("EUR");
   });
 
+  it("propose un prix unique pour un terrain ou une vente, par mois pour une location, sans l'imposer", async () => {
+    const user = userEvent.setup();
+    mockedApi.get.mockResolvedValue(paginated([]));
+
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "+ Nouvelle annonce" }).length).toBeGreaterThan(0));
+    await user.click(screen.getAllByRole("button", { name: "+ Nouvelle annonce" })[0]);
+
+    const type = document.getElementById("listing-type") as HTMLSelectElement;
+    const periode = document.getElementById("listing-pricePeriod") as HTMLSelectElement;
+    expect(periode.value).toBe("MONTH");
+    for (const valeur of ["LAND", "SALE", "PROMOTION"]) {
+      await user.selectOptions(type, valeur);
+      expect(periode.value).toBe("ONE_TIME");
+      await user.selectOptions(type, "RENT");
+      expect(periode.value).toBe("MONTH");
+    }
+
+    // Un terrain mis en location : le choix du gestionnaire reste.
+    await user.selectOptions(type, "LAND");
+    await user.selectOptions(periode, "MONTH");
+    expect(periode.value).toBe("MONTH");
+    // « Autre » garde la période déjà choisie.
+    await user.selectOptions(type, "OTHER");
+    expect(periode.value).toBe("MONTH");
+  });
+
   it("crée une annonce : envoie un FormData avec les bons champs, y compris featured et l'image", async () => {
     const user = userEvent.setup();
     mockedApi.get.mockResolvedValueOnce(paginated([]));

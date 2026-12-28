@@ -29,7 +29,7 @@ Application complète de gestion immobilière : biens, locataires, baux, loyers,
 - **Incidents** : signalements des locataires avec photo, statut, note interne.
 - **Agenda** : toutes les échéances à traiter, le retard en tête. Un lien iCal secret et révocable les affiche aussi dans Google Agenda, Outlook ou l'iPhone.
 - **Documents** : rangés par bien et par locataire dans un stockage privé, avec une alerte 30 jours avant l'expiration (`DOCUMENT_REMINDER_DAYS`) ; effacés avec le bien, le locataire ou le compte.
-- **Vitrine** : annonces publiques et demandes de visite reçues dans un CRM.
+- **Vitrine** : annonces publiques et demandes de visite reçues dans un CRM, avec un e-mail à l'agence.
 - **Compte et sécurité** : double authentification (TOTP), connexion avec Google, collaborateurs avec rôles, journal d'activité, export et suppression de ses données (RGPD), abonnement (Stripe, PayDunya).
 - **Prise en main** : guide de démarrage, import de données, **parrainage** (jours offerts au parrain, dans la limite de 10 filleuls).
 

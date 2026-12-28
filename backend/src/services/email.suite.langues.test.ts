@@ -7,6 +7,7 @@ import {
   guarantorUnpaidNoticeEmail,
   insurancePolicyExpiryReminderEmail,
   issueStatusUpdateEmail,
+  listingLeadEmail,
   newMessageFromManagerEmail,
   ownerPayoutEmail,
   referralRewardEmail,
@@ -35,6 +36,11 @@ const modeles: Array<{ nom: string; fabrique: (l?: Langue) => { subject: string;
       issueStatusUpdateEmail({ tenantName: "Awa <b>Sow</b>", issueTitle: "Fuite <i>cuisine</i>", propertyTitle: "Studio <u>A</u>", status: "IN_PROGRESS", managerNote: "On passe demain <b>!</b>", scheduledAt: D, frontendUrl: "https://app.test", langue }),
   },
   { nom: "nouveau message", fabrique: (langue) => newMessageFromManagerEmail({ tenantName: "Awa <b>Sow</b>", propertyTitle: "Studio <u>A</u>", content: "Bonsoir <b>!</b>", frontendUrl: "https://app.test", langue }) },
+  {
+    nom: "demande reçue par la vitrine",
+    fabrique: (langue) =>
+      listingLeadEmail({ listingTitle: "Studio <u>A</u>", requestType: "VISIT", prospectName: "Awa <b>Sow</b>", prospectPhone: "77 123 45 67", prospectEmail: "awa@test.local", preferredDate: D, hasMessage: true, frontendUrl: "https://app.test", langue }),
+  },
   {
     nom: "révision de loyer",
     fabrique: (langue) =>
@@ -69,7 +75,7 @@ const modeles: Array<{ nom: string; fabrique: (l?: Langue) => { subject: string;
 
 describe.each(modeles)("e-mail « $nom »", ({ fabrique }) => {
   it("sans langue, reste en français et identique à fr", () => {
-    expect(texteDe(fabrique())).toMatch(/Bonjour|Rappel|Reversement|Merci|Révision|Mise à jour|Nouveau message/);
+    expect(texteDe(fabrique())).toMatch(/Bonjour|Rappel|Reversement|Merci|Révision|Mise à jour|Nouveau message|Nouvelle demande/);
     expect(fabrique("fr")).toEqual(fabrique());
   });
 

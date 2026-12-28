@@ -38,6 +38,19 @@ export interface TextesSuite {
     intro: string;
     bouton: string;
   };
+  /** Demande de visite ou d'information reçue par la vitrine, au gestionnaire de l'annonce. */
+  demandeVitrine: {
+    sujet: (type: "VISIT" | "INFO", annonce: string) => string;
+    titre: Record<"VISIT" | "INFO", string>;
+    intro: (annonce: string) => string;
+    nom: string;
+    telephone: string;
+    email: string;
+    dateSouhaitee: string;
+    avecMessage: string;
+    conseil: string;
+    bouton: string;
+  };
   /** Annonce d'une maintenance planifiée aux gestionnaires (dates déjà mises en forme, en UTC). */
   maintenance: {
     sujet: (debut: string) => string;
@@ -156,6 +169,18 @@ const fr: TextesSuite = {
     bonjour: (nom) => `Bonjour ${nom},`,
     intro: (bien) => `Vous avez reçu un nouveau message concernant le logement <strong>${bien}</strong> :`,
     bouton: "Répondre au message →",
+  },
+  demandeVitrine: {
+    sujet: (type, annonce) => `${type === "INFO" ? "Demande d'information" : "Demande de visite"} — ${annonce}`,
+    titre: { VISIT: "Nouvelle demande de visite", INFO: "Nouvelle demande d'information" },
+    intro: (annonce) => `Une personne s'intéresse à votre annonce <strong>${annonce}</strong> et attend votre réponse.`,
+    nom: "Nom",
+    telephone: "Téléphone",
+    email: "E-mail",
+    dateSouhaitee: "Date souhaitée",
+    avecMessage: "Un message accompagne cette demande : vous le lirez dans l'application.",
+    conseil: "Vous pouvez lui répondre directement par téléphone ou par e-mail.",
+    bouton: "Voir la demande →",
   },
   maintenance: {
     sujet: (debut) => `🛠️ Maintenance prévue le ${debut}`,
@@ -313,6 +338,18 @@ const en: TextesSuite = {
     intro: (bien) => `You have received a new message about the property <strong>${bien}</strong>:`,
     bouton: "Reply to the message →",
   },
+  demandeVitrine: {
+    sujet: (type, annonce) => `${type === "INFO" ? "Information request" : "Viewing request"} — ${annonce}`,
+    titre: { VISIT: "New viewing request", INFO: "New information request" },
+    intro: (annonce) => `Someone is interested in your listing <strong>${annonce}</strong> and is waiting for your reply.`,
+    nom: "Name",
+    telephone: "Phone",
+    email: "Email",
+    dateSouhaitee: "Preferred date",
+    avecMessage: "A message came with this request: you can read it in the application.",
+    conseil: "You can reply directly by phone or by email.",
+    bouton: "View the request →",
+  },
   maintenance: {
     sujet: (debut) => `🛠️ Scheduled maintenance on ${debut}`,
     titre: "🛠️ Scheduled maintenance",
@@ -468,6 +505,18 @@ const es: TextesSuite = {
     intro: (bien) => `Ha recibido un nuevo mensaje sobre el inmueble <strong>${bien}</strong>:`,
     bouton: "Responder al mensaje →",
   },
+  demandeVitrine: {
+    sujet: (type, annonce) => `${type === "INFO" ? "Solicitud de información" : "Solicitud de visita"} — ${annonce}`,
+    titre: { VISIT: "Nueva solicitud de visita", INFO: "Nueva solicitud de información" },
+    intro: (annonce) => `Una persona se interesa por tu anuncio <strong>${annonce}</strong> y espera tu respuesta.`,
+    nom: "Nombre",
+    telephone: "Teléfono",
+    email: "Correo electrónico",
+    dateSouhaitee: "Fecha deseada",
+    avecMessage: "Esta solicitud incluye un mensaje: puedes leerlo en la aplicación.",
+    conseil: "Puedes responderle directamente por teléfono o por correo electrónico.",
+    bouton: "Ver la solicitud →",
+  },
   maintenance: {
     sujet: (debut) => `🛠️ Mantenimiento previsto el ${debut}`,
     titre: "🛠️ Mantenimiento programado",
@@ -622,6 +671,18 @@ const pt: TextesSuite = {
     bonjour: (nom) => `Olá ${nom},`,
     intro: (bien) => `Recebeu uma nova mensagem sobre o imóvel <strong>${bien}</strong>:`,
     bouton: "Responder à mensagem →",
+  },
+  demandeVitrine: {
+    sujet: (type, annonce) => `${type === "INFO" ? "Pedido de informação" : "Pedido de visita"} — ${annonce}`,
+    titre: { VISIT: "Novo pedido de visita", INFO: "Novo pedido de informação" },
+    intro: (annonce) => `Uma pessoa está interessada no seu anúncio <strong>${annonce}</strong> e aguarda a sua resposta.`,
+    nom: "Nome",
+    telephone: "Telefone",
+    email: "Endereço de e-mail",
+    dateSouhaitee: "Data pretendida",
+    avecMessage: "Este pedido inclui uma mensagem: pode lê-la na aplicação.",
+    conseil: "Pode responder-lhe diretamente por telefone ou por e-mail.",
+    bouton: "Ver o pedido →",
   },
   maintenance: {
     sujet: (debut) => `🛠️ Manutenção prevista em ${debut}`,

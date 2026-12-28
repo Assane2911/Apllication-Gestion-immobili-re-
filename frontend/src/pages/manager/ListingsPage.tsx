@@ -51,6 +51,13 @@ const emptyForm = {
   status: "PUBLISHED" as ListingStatus,
   featured: false,
 };
+/** Période du prix proposée selon le type d'annonce ; « Autre » n'en a pas. */
+const PERIODE_HABITUELLE: Partial<Record<ListingType, PricePeriod>> = {
+  RENT: "MONTH",
+  SALE: "ONE_TIME",
+  PROMOTION: "ONE_TIME",
+  LAND: "ONE_TIME",
+};
 const PAGE_SIZE = 20;
 
 export default function ListingsPage() {
@@ -114,6 +121,15 @@ export default function ListingsPage() {
       country: code,
       currency: pays && CURRENCIES[pays.devise] ? pays.devise : precedent.currency,
     }));
+  }
+
+  /**
+   * Choisir le type propose la période du prix : un terrain ou une vente a un prix unique, une location un prix par mois. Sans
+   * cela, « par mois » restait choisi et un terrain s'affichait « 9 000 000 FCFA par mois ». Reste modifiable juste à côté
+   * (un terrain peut être loué) ; « Autre » ne change rien.
+   */
+  function choisirType(type: ListingType) {
+    setForm((precedent) => ({ ...precedent, type, pricePeriod: PERIODE_HABITUELLE[type] ?? precedent.pricePeriod }));
   }
 
   function openCreate() {
@@ -287,7 +303,7 @@ export default function ListingsPage() {
             </div>
             <div>
               <label htmlFor="listing-type" className={LIBELLE}>{t("manager.listings.fields.type")}</label>
-              <select id="listing-type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as ListingType })} className={CHAMP}>
+              <select id="listing-type" value={form.type} onChange={(e) => choisirType(e.target.value as ListingType)} className={CHAMP}>
                 {LISTING_TYPES.map((type) => (
                   <option key={type} value={type}>{t(`manager.listings.types.${type}`)}</option>
                 ))}
