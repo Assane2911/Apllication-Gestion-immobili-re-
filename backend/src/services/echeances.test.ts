@@ -409,6 +409,7 @@ describe("Budget de temps des tâches planifiées", () => {
     await createContract(property.id, tenant.id, {
       startDate: new Date(2026, 7, 1),
       endDate: new Date(2027, 7, 1),
+      paymentDay: 15,
     });
 
     const interrompue = await runRentDueReminders(undefined, budgetTemps(0));

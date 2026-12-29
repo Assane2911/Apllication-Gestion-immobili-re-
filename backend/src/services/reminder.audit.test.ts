@@ -65,20 +65,20 @@ const journalWhatsapp = async (managerId: string) => (await testDb.select().from
 const jour = (decalage: number, h = 0, min = 0) => new Date(2026, 7, 10 + decalage, h, min);
 
 let compteur = 0;
-/** Un gestionnaire (essai : formule effective Pro), son bien, un locataire et son bail commencé en août 2026. */
+/** Un gestionnaire (essai : formule effective Pro), son bien, un locataire et son bail commencé en août 2026, payé le 15 (échéance à venir). */
 async function agence(options: { starter?: boolean; nom?: string; telephone?: string; bail?: Partial<typeof contracts.$inferInsert> } = {}) {
   const n = ++compteur;
   const manager = options.starter ? await createManager({ subscriptionStatus: "ACTIVE", subscriptionPlan: "STARTER" }) : await createManager();
   const property = await createProperty(manager.id, { title: options.nom ?? "Villa Ngor" });
   const tenant = await createTenant(manager.id, { firstName: "Awa", lastName: "Sow", email: `awa${n}@example.com`, phone: options.telephone ?? `+22177001${String(n).padStart(4, "0")}` });
-  const contract = await createContract(property.id, tenant.id, { startDate: new Date(2026, 7, 1), endDate: new Date(2027, 7, 1), ...options.bail });
+  const contract = await createContract(property.id, tenant.id, { startDate: new Date(2026, 7, 1), endDate: new Date(2027, 7, 1), paymentDay: 15, ...options.bail });
   return { manager, property, tenant, contract };
 }
 async function locataireEnPlus(managerId: string, propertyTitle: string, options: { email?: string; phone?: string; bail?: Partial<typeof contracts.$inferInsert>; tenant?: Partial<typeof import("../db/schema").tenants.$inferInsert> } = {}) {
   const n = ++compteur;
   const property = await createProperty(managerId, { title: propertyTitle });
   const tenant = await createTenant(managerId, { firstName: "Loc", lastName: propertyTitle, email: options.email ?? `loc${n}@example.com`, phone: options.phone ?? `+22177002${String(n).padStart(4, "0")}`, ...options.tenant });
-  const contract = await createContract(property.id, tenant.id, { startDate: new Date(2026, 7, 1), endDate: new Date(2027, 7, 1), ...options.bail });
+  const contract = await createContract(property.id, tenant.id, { startDate: new Date(2026, 7, 1), endDate: new Date(2027, 7, 1), paymentDay: 15, ...options.bail });
   return { property, tenant, contract };
 }
 async function colocataire(managerId: string, contractId: string, email: string, phone: string) {
@@ -345,17 +345,17 @@ describe("rappel d'expiration des documents rangés", () => {
 describe("avis d'échéance du mois", () => {
   it("n'avertit ni un bail fini, ni un locataire effacé, ni une facture réglée, déjà avisée ou d'un autre exercice ; avertit en attente ET en retard", async () => {
     const { manager, contract, tenant } = await agence();
-    await createInvoice(contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING", amount: 500 });
+    await createInvoice(contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING", amount: 500 });
     const retard = await locataireEnPlus(manager.id, "Bien en retard");
-    await createInvoice(retard.contract.id, { periodMonth: 8, periodYear: 2026, status: "LATE", amount: 500 });
+    await createInvoice(retard.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "LATE", amount: 500 });
     const regle = await locataireEnPlus(manager.id, "Bien réglé");
-    await createInvoice(regle.contract.id, { periodMonth: 8, periodYear: 2026, status: "PAID", paidAt: new Date(2026, 7, 2), amountPaid: 500, amount: 500 });
+    await createInvoice(regle.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PAID", paidAt: new Date(2026, 7, 2), amountPaid: 500, amount: 500 });
     const deja = await locataireEnPlus(manager.id, "Bien déjà avisé");
-    await createInvoice(deja.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING", reminderSentAt: new Date(2026, 7, 1) });
+    await createInvoice(deja.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING", reminderSentAt: new Date(2026, 7, 1) });
     const fini = await locataireEnPlus(manager.id, "Bien fini", { bail: { status: "ENDED" } });
-    await createInvoice(fini.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING" });
+    await createInvoice(fini.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING" });
     const efface = await locataireEnPlus(manager.id, "Bien effacé", { tenant: { anonymizedAt: new Date() } });
-    await createInvoice(efface.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING" });
+    await createInvoice(efface.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING" });
 
     const res = await runRentDueReminders();
 
@@ -375,7 +375,7 @@ describe("avis d'échéance du mois", () => {
   it("déclenché par un gestionnaire : ses locataires seulement, ses révisions seulement, ses baux seulement", async () => {
     const a = await agence();
     const b = await agence();
-    const factureDeB = await createInvoice(b.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING" });
+    const factureDeB = await createInvoice(b.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING" });
     const revisions = vi.spyOn(rentRevisionService, "appliquerRevisionsDues");
 
     const res = await runRentDueReminders(a.manager.id);
@@ -407,7 +407,7 @@ describe("avis d'échéance du mois", () => {
     expect(avantGeneration).toMatchObject({ sent: 0, interrompu: true });
     expect(await testDb.select().from(invoices).where(eq(invoices.contractId, contract.id))).toEqual([]);
 
-    await createInvoice(contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING" });
+    await createInvoice(contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING" });
     let appels = 0;
     const apresGeneration: BudgetTemps = { epuise: () => ++appels > 1, restant: () => 0 };
     const pendantEnvoi = await runRentDueReminders(undefined, apresGeneration);
@@ -417,8 +417,8 @@ describe("avis d'échéance du mois", () => {
   it("un e-mail en échec : le détail ne garde que les envois réussis (sans trou), l'échec est compté, le marqueur de CETTE facture est relâché", async () => {
     const a = await agence();
     const b = await agence();
-    const ko = await createInvoice(b.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING", amount: 500 });
-    const ok = await createInvoice(a.contract.id, { periodMonth: 8, periodYear: 2026, status: "PENDING", amount: 500 });
+    const ko = await createInvoice(b.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING", amount: 500 });
+    const ok = await createInvoice(a.contract.id, { periodMonth: 8, periodYear: 2026, dueDate: jour(5), status: "PENDING", amount: 500 });
     emailEnEchecPour(b.tenant.email);
     whatsappEnEchecPour(b.tenant.phone);
 

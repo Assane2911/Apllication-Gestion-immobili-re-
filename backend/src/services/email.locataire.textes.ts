@@ -19,8 +19,17 @@ export interface TextesLocataire {
     montantLabel: string;
     delai: (date: string) => string;
     conformite: string;
+    /** Envoi demandé par l'agence alors que l'échéance est passée : une date limite déjà dépassée n'aurait pas de sens. */
+    sujetEchu: (mois: string, annee: number, date: string) => string;
+    delaiEchu: (date: string) => string;
+    conformiteEchu: string;
     bouton: string;
-    moyens: string;
+    /** Moyens de paiement en ligne réellement ouverts par l'agence, déjà mis en liste. */
+    moyens: (liste: string) => string;
+    nomsMoyens: { PAYDUNYA: string; STRIPE: string };
+    /** Sans paiement en ligne : ni promesse ni bouton « Régler ». */
+    boutonSansPaiement: string;
+    sansPaiement: string;
     pied: string;
   };
   rappelAvantEcheance: {
@@ -29,6 +38,7 @@ export interface TextesLocataire {
     bonjour: (nom: string) => string;
     intro: (mois: string, annee: number, bien: string, date: string, jours: number) => string;
     bouton: string;
+    boutonSansPaiement: string;
     pied: string;
   };
   relance: {
@@ -38,6 +48,7 @@ export interface TextesLocataire {
     resteAPayer: string;
     echeance: (date: string, joursDeRetard: number) => string;
     instruction: string;
+    instructionSansPaiement: string;
   };
   quittance: {
     sujet: (mois: string, annee: number) => string;
@@ -69,8 +80,14 @@ const fr: TextesLocataire = {
     montantLabel: "Montant à régler",
     delai: (date) => `⏰ Date limite de règlement : au plus tard le ${date}`,
     conformite: "Conformément à votre bail de location, nous vous remercions de procéder au paiement de votre loyer dans les délais impartis.",
+    sujetEchu: (mois, annee, date) => `📢 Loyer ${mois} ${annee} — à régler depuis le ${date}`,
+    delaiEchu: (date) => `⏰ Ce loyer était à régler le ${date}`,
+    conformiteEchu: "Si vous avez déjà payé, vous pouvez ignorer ce message. Sinon, merci de procéder au règlement dès que possible.",
     bouton: "Régler mon loyer →",
-    moyens: "Moyens acceptés : Carte bancaire, PayDunya (Orange Money, Wave, MTN...).",
+    moyens: (liste) => `Paiement en ligne accepté : ${liste}.`,
+    nomsMoyens: { PAYDUNYA: "Mobile Money", STRIPE: "carte bancaire" },
+    boutonSansPaiement: "Voir mon avis →",
+    sansPaiement: "Pour régler ce loyer, adressez-vous à votre agence.",
     pied: "Cet email vous a été envoyé automatiquement par votre agence de gestion immobilière.",
   },
   rappelAvantEcheance: {
@@ -80,6 +97,7 @@ const fr: TextesLocataire = {
     intro: (mois, annee, bien, date, jours) =>
       `Votre loyer de <strong>${mois} ${annee}</strong> pour le logement <strong>${bien}</strong> n'a pas encore été réglé et arrive à échéance le <strong>${date}</strong> (dans ${jours} jour${jours > 1 ? "s" : ""}).`,
     bouton: "Régler mon loyer maintenant →",
+    boutonSansPaiement: "Voir mon avis →",
     pied: "Cet email vous a été envoyé automatiquement par votre agence de gestion immobilière.",
   },
   relance: {
@@ -96,6 +114,7 @@ const fr: TextesLocataire = {
     resteAPayer: "Reste à payer",
     echeance: (date, jours) => `Échéance du ${date} — dépassée de ${jours} jour${jours > 1 ? "s" : ""}`,
     instruction: "Vous pouvez régler ce loyer depuis votre espace locataire.",
+    instructionSansPaiement: "Pour régler ce loyer, adressez-vous à votre agence.",
   },
   quittance: {
     sujet: (mois, annee) => `Quittance de loyer — ${mois} ${annee}`,
@@ -128,8 +147,14 @@ const en: TextesLocataire = {
     montantLabel: "Amount due",
     delai: (date) => `⏰ Payment deadline: no later than ${date}`,
     conformite: "In accordance with your lease, please pay your rent within the agreed time.",
+    sujetEchu: (mois, annee, date) => `📢 ${mois} ${annee} rent — due since ${date}`,
+    delaiEchu: (date) => `⏰ This rent was due on ${date}`,
+    conformiteEchu: "If you have already paid, you can ignore this message. Otherwise, please pay as soon as possible.",
     bouton: "Pay my rent →",
-    moyens: "Accepted methods: bank card, PayDunya (Orange Money, Wave, MTN...).",
+    moyens: (liste) => `Online payment accepted: ${liste}.`,
+    nomsMoyens: { PAYDUNYA: "mobile money", STRIPE: "bank card" },
+    boutonSansPaiement: "View my notice →",
+    sansPaiement: "To pay this rent, please contact your agency.",
     pied: "This email was sent to you automatically by your property management agency.",
   },
   rappelAvantEcheance: {
@@ -139,6 +164,7 @@ const en: TextesLocataire = {
     intro: (mois, annee, bien, date, jours) =>
       `Your <strong>${mois} ${annee}</strong> rent for the property <strong>${bien}</strong> has not been paid yet and is due on <strong>${date}</strong> (in ${jours} day${jours > 1 ? "s" : ""}).`,
     bouton: "Pay my rent now →",
+    boutonSansPaiement: "View my notice →",
     pied: "This email was sent to you automatically by your property management agency.",
   },
   relance: {
@@ -155,6 +181,7 @@ const en: TextesLocataire = {
     resteAPayer: "Amount remaining",
     echeance: (date, jours) => `Due on ${date} — ${jours} day${jours === 1 ? "" : "s"} overdue`,
     instruction: "You can pay this rent from your tenant portal.",
+    instructionSansPaiement: "To pay this rent, please contact your agency.",
   },
   quittance: {
     sujet: (mois, annee) => `Rent receipt — ${mois} ${annee}`,
@@ -187,8 +214,14 @@ const es: TextesLocataire = {
     montantLabel: "Importe a pagar",
     delai: (date) => `⏰ Fecha límite de pago: a más tardar el ${date}`,
     conformite: "De conformidad con su contrato de alquiler, le agradecemos que pague su alquiler dentro del plazo establecido.",
+    sujetEchu: (mois, annee, date) => `📢 Alquiler ${mois} ${annee} — pendiente desde el ${date}`,
+    delaiEchu: (date) => `⏰ Este alquiler debía pagarse el ${date}`,
+    conformiteEchu: "Si ya lo ha pagado, puede ignorar este mensaje. De lo contrario, le rogamos que lo pague lo antes posible.",
     bouton: "Pagar mi alquiler →",
-    moyens: "Medios aceptados: tarjeta bancaria, PayDunya (Orange Money, Wave, MTN...).",
+    moyens: (liste) => `Pago en línea aceptado: ${liste}.`,
+    nomsMoyens: { PAYDUNYA: "dinero móvil", STRIPE: "tarjeta bancaria" },
+    boutonSansPaiement: "Ver mi aviso →",
+    sansPaiement: "Para pagar este alquiler, póngase en contacto con su agencia.",
     pied: "Este correo se le ha enviado automáticamente desde su agencia de gestión inmobiliaria.",
   },
   rappelAvantEcheance: {
@@ -198,6 +231,7 @@ const es: TextesLocataire = {
     intro: (mois, annee, bien, date, jours) =>
       `Su alquiler de <strong>${mois} ${annee}</strong> del inmueble <strong>${bien}</strong> aún no se ha pagado y vence el <strong>${date}</strong> (dentro de ${jours} día${jours > 1 ? "s" : ""}).`,
     bouton: "Pagar mi alquiler ahora →",
+    boutonSansPaiement: "Ver mi aviso →",
     pied: "Este correo se le ha enviado automáticamente desde su agencia de gestión inmobiliaria.",
   },
   relance: {
@@ -214,6 +248,7 @@ const es: TextesLocataire = {
     resteAPayer: "Pendiente de pago",
     echeance: (date, jours) => `Vencimiento el ${date} — con ${jours} ${jours === 1 ? "día" : "días"} de retraso`,
     instruction: "Puede pagar este alquiler desde su espacio de inquilino.",
+    instructionSansPaiement: "Para pagar este alquiler, póngase en contacto con su agencia.",
   },
   quittance: {
     sujet: (mois, annee) => `Recibo de alquiler — ${mois} ${annee}`,
@@ -246,8 +281,14 @@ const pt: TextesLocataire = {
     montantLabel: "Montante a pagar",
     delai: (date) => `⏰ Prazo de pagamento: até ${date}`,
     conformite: "Em conformidade com o seu contrato de arrendamento, pedimos que efetue o pagamento da renda dentro do prazo.",
+    sujetEchu: (mois, annee, date) => `📢 Renda ${mois} ${annee} — por pagar desde ${date}`,
+    delaiEchu: (date) => `⏰ Esta renda devia ser paga em ${date}`,
+    conformiteEchu: "Se já pagou, pode ignorar esta mensagem. Caso contrário, pedimos que efetue o pagamento o mais rapidamente possível.",
     bouton: "Pagar a minha renda →",
-    moyens: "Meios aceites: cartão bancário, PayDunya (Orange Money, Wave, MTN...).",
+    moyens: (liste) => `Pagamento online aceite: ${liste}.`,
+    nomsMoyens: { PAYDUNYA: "dinheiro móvel", STRIPE: "cartão bancário" },
+    boutonSansPaiement: "Ver o meu aviso →",
+    sansPaiement: "Para pagar esta renda, contacte a sua imobiliária.",
     pied: "Este e-mail foi enviado automaticamente pela sua imobiliária.",
   },
   rappelAvantEcheance: {
@@ -257,6 +298,7 @@ const pt: TextesLocataire = {
     intro: (mois, annee, bien, date, jours) =>
       `A sua renda de <strong>${mois} ${annee}</strong> relativa ao imóvel <strong>${bien}</strong> ainda não foi paga e vence em <strong>${date}</strong> (dentro de ${jours} dia${jours > 1 ? "s" : ""}).`,
     bouton: "Pagar a minha renda agora →",
+    boutonSansPaiement: "Ver o meu aviso →",
     pied: "Este e-mail foi enviado automaticamente pela sua imobiliária.",
   },
   relance: {
@@ -273,6 +315,7 @@ const pt: TextesLocataire = {
     resteAPayer: "Montante em dívida",
     echeance: (date, jours) => `Vencimento em ${date} — ${jours} ${jours === 1 ? "dia" : "dias"} de atraso`,
     instruction: "Pode pagar esta renda através do seu espaço de inquilino.",
+    instructionSansPaiement: "Para pagar esta renda, contacte a sua imobiliária.",
   },
   quittance: {
     sujet: (mois, annee) => `Recibo de renda — ${mois} ${annee}`,

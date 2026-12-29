@@ -1,3 +1,4 @@
+import type { MoyenEnLigne } from "./moyensLoyer.service";
 import * as Sentry from "@sentry/node";
 import nodemailer from "nodemailer";
 import { env } from "../config/env";
@@ -901,9 +902,13 @@ export function rentDueReminderEmail(params: {
   periodYear: number;
   dueDate: Date;
   frontendUrl: string;
+  /** Moyens de paiement en ligne ouverts par l'agence (voir moyensLoyer.service.ts). Aucun par défaut : rien n'est promis. */
+  moyensEnLigne?: MoyenEnLigne[];
+  /** L'échéance est passée : envoi demandé par l'agence, le message ne donne plus de « date limite ». */
+  echeancePassee?: boolean;
   langue?: Langue;
 }) {
-  const { tenantName, propertyTitle, amount, currency = "EUR", periodMonth, periodYear, dueDate, frontendUrl, langue = LANGUE_PAR_DEFAUT } = params;
+  const { tenantName, propertyTitle, amount, currency = "EUR", periodMonth, periodYear, dueDate, frontendUrl, moyensEnLigne = [], echeancePassee = false, langue = LANGUE_PAR_DEFAUT } = params;
   const t = TEXTES_LOCATAIRE[langue].avisEcheance;
   const monthName = nomDuMois(periodMonth, langue);
   // Le montant est mis en forme comme au portail (séparateur de milliers,
@@ -915,8 +920,10 @@ export function rentDueReminderEmail(params: {
   // le bail démarre le 24 lisait « avant le 5 » pour un loyer dû le 24.
   const dateLimite = formaterDate(dueDate, langue);
 
+  const paiementEnLigne = moyensEnLigne.length > 0;
+
   return {
-    subject: t.sujet(monthName, periodYear, dateLimite),
+    subject: echeancePassee ? t.sujetEchu(monthName, periodYear, dateLimite) : t.sujet(monthName, periodYear, dateLimite),
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 580px; margin: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
         <div style="background: #0f172a; padding: 24px; text-align: center; color: #ffffff;">
@@ -933,21 +940,21 @@ export function rentDueReminderEmail(params: {
             <span style="font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">${t.montantLabel}</span>
             <div style="font-size: 32px; font-weight: 900; color: #0f172a; margin: 8px 0;">${montantAffiche}</div>
             <div style="display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: bold; padding: 6px 14px; border-radius: 20px; border: 1px solid #fde68a;">
-              ${t.delai(escapeHtml(dateLimite))}
+              ${echeancePassee ? t.delaiEchu(escapeHtml(dateLimite)) : t.delai(escapeHtml(dateLimite))}
             </div>
           </div>
 
           <p style="font-size: 13px; color: #475569;">
-            ${t.conformite}
+            ${echeancePassee ? t.conformiteEchu : t.conformite}
           </p>
 
           <div style="text-align: center; margin: 28px 0 20px 0;">
             <a href="${frontendUrl}/portail/paiements" style="background: #2563eb; color: #ffffff; padding: 12px 28px; text-decoration: none; font-weight: bold; font-size: 14px; border-radius: 8px; display: inline-block; box-shadow: 0 2px 4px rgba(37,99,235,0.2);">
-              ${t.bouton}
+              ${paiementEnLigne ? t.bouton : t.boutonSansPaiement}
             </a>
           </div>
           <p style="font-size: 12px; color: #94a3b8; text-align: center;">
-            ${t.moyens}
+            ${paiementEnLigne ? t.moyens(moyensEnLigne.map((moyen) => t.nomsMoyens[moyen]).join(", ")) : t.sansPaiement}
           </p>
         </div>
         <div style="background: #f8fafc; padding: 16px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
@@ -973,9 +980,11 @@ export function rentDueSoonReminderEmail(params: {
   daysLeft: number;
   dueDate: Date;
   frontendUrl: string;
+  /** Voir rentDueReminderEmail. */
+  moyensEnLigne?: MoyenEnLigne[];
   langue?: Langue;
 }) {
-  const { tenantName, propertyTitle, amount, currency, periodMonth, periodYear, daysLeft, dueDate, frontendUrl, langue = LANGUE_PAR_DEFAUT } = params;
+  const { tenantName, propertyTitle, amount, currency, periodMonth, periodYear, daysLeft, dueDate, frontendUrl, moyensEnLigne = [], langue = LANGUE_PAR_DEFAUT } = params;
   const t = TEXTES_LOCATAIRE[langue].rappelAvantEcheance;
   const monthName = nomDuMois(periodMonth, langue);
   const formattedDueDate = formaterDate(dueDate, langue);
@@ -997,7 +1006,7 @@ export function rentDueSoonReminderEmail(params: {
           </div>
           <div style="text-align: center; margin: 20px 0;">
             <a href="${frontendUrl}/portail/paiements" style="background: #2563eb; color: #ffffff; padding: 12px 28px; text-decoration: none; font-weight: bold; font-size: 14px; border-radius: 8px; display: inline-block;">
-              ${t.bouton}
+              ${moyensEnLigne.length > 0 ? t.bouton : t.boutonSansPaiement}
             </a>
           </div>
         </div>
@@ -1108,6 +1117,8 @@ export function overdueReminderEmail(params: {
   daysLate: number;
   niveau: 1 | 2 | 3;
   agencyName: string;
+  /** Voir rentDueReminderEmail. */
+  moyensEnLigne?: MoyenEnLigne[];
   langue?: Langue;
 }) {
   const langue = params.langue ?? LANGUE_PAR_DEFAUT;
@@ -1133,7 +1144,7 @@ export function overdueReminderEmail(params: {
             <span style="font-size: 26px; font-weight: 800; color: #0f172a;">${montant}</span><br>
             <span style="font-size: 12px; color: #64748b;">${t.echeance(escapeHtml(echeance), params.daysLate)}</span>
           </div>
-          <p style="font-size: 13px; color: #475569;">${t.instruction}</p>
+          <p style="font-size: 13px; color: #475569;">${params.moyensEnLigne?.length ? t.instruction : t.instructionSansPaiement}</p>
         </div>
       </div>`,
   };
