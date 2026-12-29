@@ -5,6 +5,7 @@ import { db } from "../db/client";
 import { listingLeads, listings, users } from "../db/schema";
 import { assertFileContentMatchesDeclaredType } from "../middleware/upload";
 import { logActivity } from "../services/activity.service";
+import { prevenirDemandeVitrine } from "../services/demandeVitrine.service";
 import { uploadPublicFile } from "../services/storage.service";
 import { ApiError, asyncHandler } from "../utils/asyncHandler";
 import { deleteStorageObjectBestEffort } from "../services/storage.service";
@@ -276,6 +277,8 @@ export const createPublicLead = asyncHandler(async (req: Request, res: Response)
     entityLabel: body.prospectName,
     details: `Nouvelle demande (${body.requestType ?? "VISIT"}) reçue via la vitrine pour l'annonce « ${listing.title} »`,
   });
+
+  await prevenirDemandeVitrine(lead, listing.title);
 
   res.status(201).json({ message: "Demande envoyée avec succès" });
 });
