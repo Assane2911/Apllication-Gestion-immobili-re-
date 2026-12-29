@@ -513,7 +513,7 @@ Ne pas régler `max_pipeline: 0` sur `postgres-js` à la place : cela casse `sql
 **Tâches planifiées** (`backend/vercel.json`, protégées par `CRON_SECRET`) :
 
 - `GET /api/cron/daily`, chaque jour à 08 h UTC, enchaîne dix étapes isolées les unes des autres : passage en retard des factures échues, purge des données périmées de la plateforme, rappels de fin de bail, rappels avant échéance, relances des impayés, facturation du mois et avis d'échéance, dépenses récurrentes, rappels d'assurance, documents arrivant à expiration, e-mails de fin d'essai ou d'abonnement.
-- `GET /api/cron/rent-due-reminders`, le 1er du mois, refait la facturation du mois et l'avis d'échéance. Aucun double envoi : une facture déjà traitée porte son `reminderSentAt`.
+- `GET /api/cron/rent-due-reminders`, le 1er du mois, refait la facturation du mois et l'avis d'échéance. Aucun double envoi : une facture déjà traitée porte son `reminderSentAt`. Un avis automatique ne part jamais après l'échéance du loyer : si l'envoi du 1er a échoué et que l'échéance est passée, c'est à l'agence de l'envoyer depuis ses factures.
 - En local, `node-cron` les remplace (`ENABLE_INTERNAL_CRON=true`). D'autres routes, comme `/api/cron/contract-reminders`, existent pour un lancement à la main ; Vercel ne les appelle pas.
 
 **Fichiers déposés** : tout passe par `backend/src/services/storage.service.ts`, jamais par le disque. Ceux du bucket privé sont servis par une URL signée à durée limitée. Un appel au stockage est interrompu au bout de 30 s, pour ne pas bloquer la fonction jusqu'à sa limite de 300 s.

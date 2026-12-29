@@ -11,6 +11,7 @@ import { langueOuDefaut } from "../utils/langue";
 import { nomAvecCivilite, nomComplet } from "../utils/nom";
 import { logActivity } from "./activity.service";
 import { envoyerCopieAuxColocataires, envoyerCopieWhatsappAuxColocataires } from "./colocation.service";
+import { lecteurMoyensLoyer } from "./moyensLoyer.service";
 import { guarantorUnpaidNoticeEmail, overdueReminderEmail, sendEmail } from "./email.service";
 import { AGENCE_ACTIVE, aEteJoint, managersEligiblesPro, signalerEchecsWhatsapp, WHATSAPP_NON_ELIGIBLE } from "./reminder.service";
 import { envoyerMessageWhatsapp, overdueReminderWhatsappVariables } from "./whatsapp.service";
@@ -73,6 +74,7 @@ export async function runOverdueReminders(budget: BudgetTemps = SANS_LIMITE, mai
   let sent = 0;
   let echecs = 0;
   let interrompu = false;
+  const moyensLoyer = lecteurMoyensLoyer();
   const parLots = await traiterParLots(lignes, env.cronConcurrence, budget, async (ligne) => {
     const reglage = parGestionnaire.get(ligne.property.managerId)!;
     const reste = resteDu(ligne.invoice);
@@ -99,6 +101,7 @@ export async function runOverdueReminders(budget: BudgetTemps = SANS_LIMITE, mai
       daysLate: joursDeRetard,
       niveau,
       agencyName: reglage.agencyName,
+      moyensEnLigne: await moyensLoyer(ligne.property.managerId, ligne.invoice.currency || "EUR"),
     };
     const { subject, html } = overdueReminderEmail({ ...parametres, tenantName: nomAvecCivilite(ligne.tenant), langue: langueOuDefaut(ligne.tenant.language) });
     const resultat = await sendEmail(ligne.tenant.email, subject, html, undefined, { replyTo: await adresseDeReponseAgence(ligne.tenant.managerId) });

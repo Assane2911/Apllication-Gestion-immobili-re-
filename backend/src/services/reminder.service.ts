@@ -30,6 +30,7 @@ import {
 import { langueOuDefaut } from "../utils/langue";
 import { nomAvecCivilite, nomComplet } from "../utils/nom";
 import { resteDu } from "../utils/montants";
+import { lecteurMoyensLoyer } from "./moyensLoyer.service";
 
 /**
  * Rappels WhatsApp : avantage Pro (page tarifs, « Rappels automatiques
@@ -489,7 +490,8 @@ export async function runStoredDocumentExpiryReminders(budget: BudgetTemps = SAN
  * défaillance sans rien envoyer en double : chaque facture ne reçoit son avis
  * qu'une fois, `reminderSentAt` en répond, et le corps de l'email ne
  * mentionne aucune date d'émission. Conséquence voulue : un bail créé en
- * cours de mois reçoit enfin son avis, au lieu d'attendre le mois suivant.
+ * cours de mois reçoit enfin son avis, au lieu d'attendre le mois suivant —
+ * sauf si l'échéance de ce mois est déjà passée.
  *
  * `managerId` : quand fourni (déclenchement manuel par un gestionnaire depuis
  * son tableau de bord), restreint l'envoi aux seuls locataires de ce
@@ -625,6 +627,10 @@ export async function runRentDueReminders(managerId?: string, budget: BudgetTemp
     isNull(invoices.reminderSentAt),
   ];
   if (managerId) conditions.push(eq(properties.managerId, managerId));
+  // Échéance déjà passée : l'envoi AUTOMATIQUE se tait. Un bail saisi le 28 avec un loyer dû le 5 faisait partir, dès le
+  // lendemain, « à régler au plus tard le 5 » à un locataire qui avait peut-être déjà payé en espèces. L'agence garde la main :
+  // son envoi volontaire (tous les avis du mois, ou un rappel par facture) part toujours, avec un texte adapté.
+  else conditions.push(gte(invoices.dueDate, debutDeLaJournee(now)));
   // Agence suspendue : la génération des factures (phase 1) continue — c'est
   // de la comptabilité, et les locataires, non touchés par la suspension,
   // retrouvent leurs échéances dans leur espace — mais AUCUN avis n'est
@@ -654,6 +660,7 @@ export async function runRentDueReminders(managerId?: string, budget: BudgetTemp
     ...new Set(rows.map((r) => r.property.managerId)),
   ]);
 
+  const moyensLoyer = lecteurMoyensLoyer();
   const parLots = await traiterParLots(rows, env.cronConcurrence, budget, async (row, rang) => {
 
     // Réclamation atomique AVANT l'envoi (même principe que
@@ -674,6 +681,8 @@ export async function runRentDueReminders(managerId?: string, budget: BudgetTemp
       .returning();
     if (!reclamee) return;
 
+    const moyensEnLigne = await moyensLoyer(row.property.managerId, row.invoice.currency || "EUR");
+    const echeancePassee = new Date(row.invoice.dueDate) < debutDeLaJournee();
     const { subject, html } = rentDueReminderEmail({
       tenantName: nomAvecCivilite(row.tenant),
       propertyTitle: row.property.title,
@@ -683,6 +692,8 @@ export async function runRentDueReminders(managerId?: string, budget: BudgetTemp
       periodYear: row.invoice.periodYear,
       dueDate: new Date(row.invoice.dueDate),
       frontendUrl: env.frontendUrl,
+      moyensEnLigne,
+      echeancePassee,
       langue: langueOuDefaut(row.tenant.language),
     });
 
@@ -737,6 +748,8 @@ export async function runRentDueReminders(managerId?: string, budget: BudgetTemp
         periodYear: row.invoice.periodYear,
         dueDate: new Date(row.invoice.dueDate),
         frontendUrl: env.frontendUrl,
+        moyensEnLigne,
+        echeancePassee,
         langue: langueOuDefaut(colocataire.language),
       })
     );
@@ -834,6 +847,7 @@ export async function runUpcomingRentDueReminders(budget: BudgetTemps = SANS_LIM
     ...new Set(rows.map((r) => r.property.managerId)),
   ]);
 
+  const moyensLoyer = lecteurMoyensLoyer();
   const parLots = await traiterParLots(rows, env.cronConcurrence, budget, async (row, rang) => {
 
     // Réclamation atomique AVANT l'envoi — même course concurrentielle que
@@ -850,6 +864,7 @@ export async function runUpcomingRentDueReminders(budget: BudgetTemps = SANS_LIM
     // glissante ci-dessus) : 0 signifie « à régler aujourd'hui ».
     const joursRestants = joursEntre(now, new Date(row.invoice.dueDate));
 
+    const moyensEnLigne = await moyensLoyer(row.property.managerId, row.invoice.currency || "EUR");
     const { subject, html } = rentDueSoonReminderEmail({
       tenantName: nomAvecCivilite(row.tenant),
       propertyTitle: row.property.title,
@@ -860,6 +875,7 @@ export async function runUpcomingRentDueReminders(budget: BudgetTemps = SANS_LIM
       daysLeft: joursRestants,
       dueDate: new Date(row.invoice.dueDate),
       frontendUrl: env.frontendUrl,
+      moyensEnLigne,
       langue: langueOuDefaut(row.tenant.language),
     });
 
@@ -917,6 +933,7 @@ export async function runUpcomingRentDueReminders(budget: BudgetTemps = SANS_LIM
         daysLeft: joursRestants,
         dueDate: new Date(row.invoice.dueDate),
         frontendUrl: env.frontendUrl,
+        moyensEnLigne,
         langue: langueOuDefaut(colocataire.language),
       })
     );
@@ -1027,6 +1044,8 @@ export async function sendSingleInvoiceReminder(invoiceId: string, managerId: st
     throw new ApiError(409, "Un rappel vient déjà d'être envoyé pour cette facture. Patientez un instant puis réessayez.", "REMINDER_IN_PROGRESS");
   }
 
+  const moyensEnLigne = await lecteurMoyensLoyer()(managerId, row.invoice.currency || "EUR");
+  const echeancePassee = new Date(row.invoice.dueDate) < debutDeLaJournee();
   const { subject, html } = rentDueReminderEmail({
     tenantName: nomAvecCivilite(row.tenant),
     propertyTitle: row.property.title,
@@ -1036,6 +1055,8 @@ export async function sendSingleInvoiceReminder(invoiceId: string, managerId: st
     periodYear: row.invoice.periodYear,
     dueDate: new Date(row.invoice.dueDate),
     frontendUrl: env.frontendUrl,
+    moyensEnLigne,
+    echeancePassee,
     langue: langueOuDefaut(row.tenant.language),
   });
 
@@ -1077,6 +1098,8 @@ export async function sendSingleInvoiceReminder(invoiceId: string, managerId: st
         periodYear: row.invoice.periodYear,
         dueDate: new Date(row.invoice.dueDate),
         frontendUrl: env.frontendUrl,
+        moyensEnLigne,
+        echeancePassee,
         langue: langueOuDefaut(colocataire.language),
       })
     );
