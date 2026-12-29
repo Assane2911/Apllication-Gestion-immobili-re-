@@ -139,6 +139,7 @@ describe("GET /api/cron/daily — isolation des étapes", () => {
       status: "ACTIVE",
       startDate: new Date(2020, 0, 1),
       endDate: new Date(2030, 0, 1),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
     });
     const echue = await createInvoice(contract.id, {
       status: "PENDING",
@@ -183,6 +184,7 @@ describe("GET /api/cron/daily — isolation des étapes", () => {
       status: "ACTIVE",
       startDate: new Date(2020, 0, 1),
       endDate: new Date(2030, 0, 1),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
     });
 
     const res = await lancer();
@@ -202,6 +204,7 @@ describe("GET /api/cron/daily — isolation des étapes", () => {
       status: "ACTIVE",
       startDate: new Date(2020, 0, 1),
       endDate: new Date(2030, 0, 1),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
     });
 
     await lancer();

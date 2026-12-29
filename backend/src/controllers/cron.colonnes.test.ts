@@ -59,6 +59,7 @@ describe("Cron quotidien — ne charge jamais un bail entier", () => {
       status: "ACTIVE",
       startDate: new Date(maintenant.getFullYear(), maintenant.getMonth() - 3, 1),
       endDate: new Date(Date.now() + 10 * JOUR),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
       terms: "Clauses particulières. ".repeat(200),
       managerSignatureUrl: SIGNATURE,
       tenantSignatureUrl: SIGNATURE,

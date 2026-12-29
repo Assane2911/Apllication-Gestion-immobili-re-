@@ -213,6 +213,7 @@ describe("GET /api/cron/daily", () => {
       status: "ACTIVE",
       startDate: new Date(2020, 0, 1),
       endDate: new Date(2030, 0, 1),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
     });
 
     const res = await request(app).get("/api/cron/daily").set({ Authorization: `Bearer ${CRON_SECRET}` });
@@ -241,6 +242,7 @@ describe("GET /api/cron/daily", () => {
       status: "ACTIVE",
       startDate: new Date(2020, 0, 1),
       endDate: new Date(2030, 0, 1),
+      paymentDay: new Date().getDate(), // dû aujourd'hui : un avis automatique ne part pas après l'échéance
     });
 
     const premier = await request(app).get("/api/cron/daily").set({ Authorization: `Bearer ${CRON_SECRET}` });
